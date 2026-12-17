@@ -227,6 +227,12 @@ make bench-smoke
         <a href={`${REPO_BENCH}#csv-to-jsonl-across-faucet-versions`}>Version comparison</a>.
       </p>
       <p>
+        Testing both versions on one Linux runner showed 91.8% higher throughput and 1.1%
+        lower peak RSS for PostgreSQL to JSONL. PostgreSQL COPY throughput rose 56.5% and
+        peak RSS fell 5.1%. Both comparisons moved and verified one million rows.
+        <a href={`${REPO_BENCH}#postgresql-pipelines-across-faucet-versions`}>PostgreSQL version comparison</a>.
+      </p>
+      <p>
         These figures describe specific local batch runs. Connector settings, record shapes,
         and the host affect throughput.
         <a href={`${REPO_BENCH}#engine-microbenchmarks`}>Engine microbenchmarks</a>.
