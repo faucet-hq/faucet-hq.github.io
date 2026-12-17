@@ -26,7 +26,7 @@ const mem = tools.map((tool) => ({
       <span class="eyebrow eyebrow--dark">Benchmarks</span>
       <h2>A million CSV rows in <span class="hl">{csv.faucet.seconds.toFixed(2)} seconds.</span></h2>
       <p>
-        On one million CSV rows, faucet-stream wrote JSONL in {csv.faucet.seconds.toFixed(2)} s,
+        On a four-vCPU Ubuntu runner, faucet-stream wrote one million CSV rows to JSONL in {csv.faucet.seconds.toFixed(2)} s,
         and Meltano took {csv.meltano.seconds.toFixed(2)} s. On a separate 10-million-row
         PostgreSQL to Parquet benchmark, the opt-in columnar CLI ran
         <b>{parquetSpeedup}× as fast</b> as the default row path.

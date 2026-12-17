@@ -61,6 +61,13 @@ const mem = tools.map((tool) => ({
           and see how faucet-stream compares with Meltano on three batch workloads.
           Each benchmark uses identical inputs for the paths it compares.
         </p>
+        <p class="lede">
+          The published 1M-row CSV throughput fell <b>40.9%</b>, from 700,574 rows/s on an M3 Pro to
+          {count.format(csv.faucet.rowsPerSecond)} rows/s on a four-vCPU Ubuntu runner.
+          Wall time rose 69.0% and peak RSS rose 20.4%. On the same M4 Pro, faucet
+          throughput increased <b>16.7%</b> from v1.14.0 to the current CLI.
+          <a href={`${REPO_BENCH}#changes-from-the-previous-published-results`}>Where the numbers changed</a>.
+        </p>
         <div class="stat-row" data-reveal style="--reveal-delay:.14s">
           {stats.map((s) => (
             <div class="stat">
@@ -144,6 +151,9 @@ const mem = tools.map((tool) => ({
             The production CLI's opt-in columnar path ran <b>{parquetSpeedup}× as fast</b> as the
             default row path and used <b>{parquetRssReduction}% less peak memory</b> on 10 million rows.
             Both paths wrote local Snappy Parquet with an inferred schema.
+            The earlier Intel runner built the same CLI sources and measured 30.26 s and
+            179.9 MiB for the columnar path. This AMD run took 12.8% longer and used 17.8%
+            more peak RSS for that path.
           </p>
         </div>
         <div class="scroll" data-reveal>
@@ -211,8 +221,9 @@ make bench-smoke
 
     <section class="wrap caveats" data-reveal>
       <p>
-        On the same Apple M4 Pro, the current CLI processed 998,723 CSV rows/s, up 13.9%
-        from 876,511 rows/s on faucet v1.14.0. The JSONL output was byte-identical.
+        The 1M-row version comparison on an Apple M4 Pro measured 877,439 → 1,024,314 CSV
+        rows/s with byte-identical output and 0.8% lower peak RSS. On 100,000 rows,
+        throughput rose 10.4% and peak RSS rose 2.2% (17.72 to 18.11 MiB).
         <a href={`${REPO_BENCH}#csv-to-jsonl-across-faucet-versions`}>Version comparison</a>.
       </p>
       <p>
