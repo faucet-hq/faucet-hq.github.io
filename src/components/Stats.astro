@@ -1,11 +1,11 @@
 ---
 import { counts } from '../lib/connectors.js';
-import { approximateRatio, csv, shortCount, speedup } from '../lib/benchmark-results.js';
+import { localCsv, localCsvImprovement, shortCount } from '../lib/benchmark-results.js';
 
 const stats = [
   { n: String(counts.total), l: 'connectors', s: `${counts.sources} sources · ${counts.sinks} sinks` },
-  { n: shortCount.format(csv.faucet.rowsPerSecond), l: 'rows / second', s: '1M-row CSV → JSONL on Ubuntu' },
-  { n: approximateRatio(speedup(csv)), l: 'faster than Meltano', s: 'CSV → JSONL' },
+  { n: shortCount.format(localCsv.current.rowsPerSecond), l: 'rows / second', s: '1M-row CSV → JSONL on M4 Pro' },
+  { n: `+${localCsvImprovement}%`, l: 'CSV throughput', s: 'vs Faucet v1.14.0 on the same Mac' },
   { n: '1', l: 'binary to ship', s: 'no daemon, no runtime' },
 ];
 ---

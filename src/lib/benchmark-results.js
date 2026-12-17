@@ -1,27 +1,34 @@
+export const localCsv = {
+  environment: 'Apple M4 Pro',
+  previous: { version: '1.14.0', rowsPerSecond: 877_439, rss: 18.44, seconds: 1.1397 },
+  current: { version: '1.18.2', rowsPerSecond: 1_024_314, rss: 18.28, seconds: 0.9763 },
+};
+export const localCsvImprovement = ((localCsv.current.rowsPerSecond / localCsv.previous.rowsPerSecond - 1) * 100).toFixed(1);
+
 export const comparison = {
-  date: '2026-12-17',
-  environment: 'Four-vCPU GitHub runners on Ubuntu 24.04',
-  run: 'https://github.com/faucet-hq/faucet-stream/actions/runs/50039297786',
-  databaseRun: 'https://github.com/faucet-hq/faucet-stream/actions/runs/50024643299/job/154206600537',
-  repeats: [2, 2, 5],
+  date: 'October 16, 2026',
+  environment: 'Apple M3 Pro with macOS 26.7.1',
+  faucetVersion: '1.14.0',
+  meltanoVersion: '4.4.1',
+  run: 'https://github.com/faucet-hq/faucet-stream/blob/c5f29d8dea9ba061477c3a7307fdd5afb802b20b/BENCHMARKS.md#results',
   scenarios: [
     {
       name: 'A — CSV → JSONL',
       bottleneck: 'parsing and serialization',
-      faucet: { rowsPerSecond: 413_787, rss: 24.207, seconds: 2.4167 },
-      meltano: { rowsPerSecond: 7_230, rss: 291.152, seconds: 138.3044 },
+      faucet: { rowsPerSecond: 700_574, rss: 20.1, seconds: 1.43 },
+      meltano: { rowsPerSecond: 8_698, rss: 818.8, seconds: 114.97 },
     },
     {
       name: 'B — Postgres → JSONL',
       bottleneck: 'typed row decoding',
-      faucet: { rowsPerSecond: 225_723, rss: 23.3828, seconds: 4.4302 },
-      meltano: { rowsPerSecond: 3_029, rss: 289.727, seconds: 330.1158 },
+      faucet: { rowsPerSecond: 191_124, rss: 21.7, seconds: 5.23 },
+      meltano: { rowsPerSecond: 7_931, rss: 621.0, seconds: 126.08 },
     },
     {
       name: 'C — Postgres → Postgres',
       bottleneck: 'destination writes',
-      faucet: { rowsPerSecond: 128_957, rss: 56.2227, seconds: 7.7545, method: 'COPY' },
-      meltano: { rowsPerSecond: 3_699, rss: 287.695, seconds: 270.3237, method: 'INSERT' },
+      faucet: { rowsPerSecond: 117_147, rss: 33.8, seconds: 8.54, method: 'COPY' },
+      meltano: { rowsPerSecond: 12_186, rss: 690.3, seconds: 82.06, method: 'INSERT' },
     },
   ],
 };

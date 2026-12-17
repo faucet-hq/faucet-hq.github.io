@@ -35,7 +35,7 @@ const postgresToJsonl = comparison.scenarios[1];
   <section>
     <h2>What that looks like on the bench</h2>
     <p>
-      On the reproducible Postgres → JSONL move of <b>1,000,000 rows</b>, faucet held a peak RSS
+      On the October 2026 Apple M3 Pro Postgres → JSONL benchmark of <b>1,000,000 rows</b>, Faucet v{comparison.faucetVersion} held a peak RSS
       of <b>{postgresToJsonl.faucet.rss.toFixed(1)} MiB</b>. The Meltano pipeline used
       <b>{postgresToJsonl.meltano.rss.toFixed(1)} MiB</b>,
       {approximateRatio(memoryRatio(postgresToJsonl))} as much. Both wrote exactly one million rows.
