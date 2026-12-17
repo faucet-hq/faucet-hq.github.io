@@ -22,7 +22,9 @@ const mem = [
         A reproducible 1M-row CSV → JSONL move: faucet-stream finishes in ~1.4s;
         Meltano takes nearly two minutes to deliver the same rows. That's the
         best case (it maximally exposes Python's per-row overhead) — sink-bound moves
-        like Postgres → Postgres narrow the gap, and every caveat is in the open.
+        like Postgres → Postgres narrow the gap. On a separate 10M-row PostgreSQL
+        to Parquet benchmark, the opt-in columnar CLI ran <b>2.08× as fast</b> as the
+        default row path with half the peak memory.
       </p>
       <a class="btn btn--onDark" href={BENCH}>See the full benchmarks →</a>
     </div>

@@ -52,6 +52,11 @@ src/
 
 - Teal `#14B8A6`, deep teal `#0D9488`, slate ink `#0F172A`
 - Typefaces: **Geist** (display/body) + **Geist Mono** (utility/data), self-hosted
-- Numbers (712k rows/s, ~96×, 66 connectors) come from the library's
-  [`BENCHMARKS.md`](https://github.com/faucet-hq/faucet-stream/blob/main/BENCHMARKS.md)
-  and README — keep them in sync when those change.
+- Performance figures are documented in
+  [`BENCHMARKS.md`](https://github.com/faucet-hq/faucet-stream/blob/main/BENCHMARKS.md).
+  The production connector catalog and its counts come from the released CLI
+  export. The dev site also shows pending connectors recorded in
+  `src/data/preview-connectors.json` from a full engine build using
+  `faucet conformance --export --require-all`. Each preview entry has a
+  source-build command pinned to the recorded engine commit. The dev site uses
+  the released entry as soon as the next CLI export includes that connector.

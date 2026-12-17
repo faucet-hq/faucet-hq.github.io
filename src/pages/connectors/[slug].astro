@@ -26,8 +26,9 @@ const pub = c.published;
 const caps = capabilityRows(c);
 const fields = c.config_fields ?? [];
 const shown = (v) => (v === null || v === undefined ? '—' : typeof v === 'string' ? v : JSON.stringify(v));
+const installSource = c.previewCommit ? ` --git ${REPO} --rev ${c.previewCommit}` : '';
 const install = [
-  `cargo install faucet-cli --features ${c.feature}`,
+  `cargo install faucet-cli${installSource} --features ${c.feature}`,
   `faucet init --${c.kind} ${c.name}`,
 ].join('\n');
 ---
@@ -46,6 +47,7 @@ const install = [
           <span class={`pill ${c.kind}`}>{c.kind}</span>
         </div>
         <p class="hub-lede">{c.description}</p>
+        {c.previewCommit && <p class="hub-asof">Development preview · build from source</p>}
       </div>
     </section>
 
@@ -54,7 +56,7 @@ const install = [
         <div>
           <h2>Install</h2>
           <pre class="code">{install}</pre>
-          <pre class="code">{`# Cargo.toml — use it as a library\ncargo add ${c.crate}`}</pre>
+          <pre class="code">{`# Cargo.toml — use it as a library\ncargo add ${c.crate}${installSource}`}</pre>
 
           <h2>Starter config</h2>
           <pre class="code">{cleanDoc(c.init_snippet)}</pre>

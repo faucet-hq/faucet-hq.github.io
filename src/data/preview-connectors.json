@@ -1,0 +1,283 @@
+{
+  "commit": "cdd2ef428f05dd0484911642f1cfbbe85329bf81",
+  "connectors": [
+    {
+      "id": "source-feed",
+      "name": "feed",
+      "kind": "source",
+      "title": "Feed",
+      "category": "streaming",
+      "description": "Feed source — delivers the events a durable feed store holds for one delivery, in order",
+      "verified": true,
+      "crate": "faucet-source-feed",
+      "feature": "source-feed",
+      "keywords": [],
+      "repository_path": "crates/source/feed",
+      "docs_url": "https://docs.rs/faucet-source-feed",
+      "crates_io_url": "https://crates.io/crates/faucet-source-feed",
+      "compiled": true,
+      "conformance": {
+        "name": "feed",
+        "kind": "source",
+        "score": 90,
+        "tier": "stable",
+        "dimensions": [
+          {
+            "name": "Registered & verified",
+            "met": true,
+            "points": 40,
+            "note": "verified entry in cli/connectors/registry.json"
+          },
+          {
+            "name": "Config schema",
+            "met": true,
+            "points": 30,
+            "note": "config_schema() powers faucet init / validate / schema"
+          },
+          {
+            "name": "Documented",
+            "met": true,
+            "points": 10,
+            "note": "one-line description in the connector catalog"
+          },
+          {
+            "name": "Exactly-once delivery",
+            "met": true,
+            "points": 10,
+            "note": "deterministic replay from a bookmark"
+          },
+          {
+            "name": "Dataset discovery",
+            "met": false,
+            "points": 10,
+            "note": "faucet discover introspects the catalog"
+          }
+        ],
+        "badges": [
+          "exactly-once"
+        ]
+      },
+      "capabilities": {
+        "delivery": "deterministic",
+        "exactly_once": true,
+        "compression": false,
+        "discover": false,
+        "incremental": false,
+        "reports_lag": false,
+        "write_modes": [],
+        "upsert": false,
+        "overwrite": false,
+        "cleanup": false,
+        "schema_evolution": false,
+        "staged_load": false,
+        "rollback": false
+      },
+      "config_fields": [
+        {
+          "name": "feed",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The feed's uid in the store (`faucet run` only)."
+        },
+        {
+          "name": "delivery",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The delivery's id within the feed (`faucet run` only)."
+        },
+        {
+          "name": "store",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The store that holds the feed (`faucet run` only)."
+        },
+        {
+          "name": "page_events",
+          "type": "integer",
+          "required": false,
+          "default": null,
+          "description": "Split a run's events into pages of this many. Each page is written and\ncommitted on its own. Unset: one page per run."
+        },
+        {
+          "name": "include_metadata",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Add `_feed: {seq, id, received_at, headers}` to every record."
+        },
+        {
+          "name": "claim_ttl_secs",
+          "type": "integer",
+          "required": false,
+          "default": null,
+          "description": "How long the range claim lasts without a renewal, in seconds. The\nsource renews it every tenth of this while it runs. Default: 60 under\n`faucet run`, 300 for a delivery run under `faucet serve`."
+        },
+        {
+          "name": "max_events",
+          "type": "integer",
+          "required": false,
+          "default": null,
+          "description": "Most events one `faucet run` drain reads."
+        },
+        {
+          "name": "max_bytes",
+          "type": "integer",
+          "required": false,
+          "default": null,
+          "description": "Most payload bytes one `faucet run` drain reads; a single larger event\nis still read."
+        }
+      ],
+      "config_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "FeedSourceConfig",
+        "description": "Configuration of the `feed` source.\n\nEvery field is optional. Under `faucet serve` the feed, the delivery and\nthe store come from the delivery run itself, and setting any of `feed`,\n`delivery` or `store` is refused. Under `faucet run` all three are\nrequired.",
+        "type": "object",
+        "properties": {
+          "feed": {
+            "description": "The feed's uid in the store (`faucet run` only).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "delivery": {
+            "description": "The delivery's id within the feed (`faucet run` only).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "store": {
+            "description": "The store that holds the feed (`faucet run` only).",
+            "anyOf": [
+              {
+                "$ref": "#/$defs/FeedStoreSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page_events": {
+            "description": "Split a run's events into pages of this many. Each page is written and\ncommitted on its own. Unset: one page per run.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint64",
+            "minimum": 0
+          },
+          "include_metadata": {
+            "description": "Add `_feed: {seq, id, received_at, headers}` to every record.",
+            "type": "boolean",
+            "default": true
+          },
+          "claim_ttl_secs": {
+            "description": "How long the range claim lasts without a renewal, in seconds. The\nsource renews it every tenth of this while it runs. Default: 60 under\n`faucet run`, 300 for a delivery run under `faucet serve`.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint64",
+            "minimum": 0,
+            "x-faucet-unit": "seconds"
+          },
+          "max_events": {
+            "description": "Most events one `faucet run` drain reads.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint64",
+            "minimum": 0
+          },
+          "max_bytes": {
+            "description": "Most payload bytes one `faucet run` drain reads; a single larger event\nis still read.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint64",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "FeedStoreSpec": {
+            "description": "The store a `faucet run` drain opens.",
+            "oneOf": [
+              {
+                "description": "A SQLite feed store file.",
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "sqlite"
+                  },
+                  "config": {
+                    "$ref": "#/$defs/SqliteStoreConfig"
+                  }
+                },
+                "required": [
+                  "type",
+                  "config"
+                ]
+              },
+              {
+                "description": "A PostgreSQL feed store.",
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "postgres"
+                  },
+                  "config": {
+                    "$ref": "#/$defs/PostgresStoreConfig"
+                  }
+                },
+                "required": [
+                  "type",
+                  "config"
+                ]
+              }
+            ]
+          },
+          "SqliteStoreConfig": {
+            "description": "A SQLite feed store.",
+            "type": "object",
+            "properties": {
+              "path": {
+                "description": "Path of the store's database file. It must exist.",
+                "type": "string",
+                "x-faucet-resource": "path"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "path"
+            ]
+          },
+          "PostgresStoreConfig": {
+            "description": "A PostgreSQL feed store.",
+            "type": "object",
+            "properties": {
+              "url": {
+                "description": "Connection URL of the database that holds the store.",
+                "type": "string",
+                "x-faucet-resource": "url"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "url"
+            ]
+          }
+        }
+      },
+      "init_snippet": "source:\n  type: feed\n  config:\n    # feed: \"\"    # The feed's uid in the store (`faucet run` only).\n    # delivery: \"\"    # The delivery's id within the feed (`faucet run` only).\n    # store: { type: sqlite }    # one of: sqlite, postgres\n      # --- Alternative variants — replace the block above with one of these ---\n      # type: postgres\n      # config:\n        # url: \"\"    # REQUIRED\n    # page_events: 0    # Split a run's events into pages of this many.\n    # include_metadata: true    # Add `_feed: {seq, id, received_at, headers}` to every record.\n    # claim_ttl_secs: 0    # How long the range claim lasts without a renewal, in seconds.\n    # max_events: 0    # Most events one `faucet run` drain reads.\n    # max_bytes: 0    # Most payload bytes one `faucet run` drain reads; a single larger event is still read.\n"
+    }
+  ]
+}

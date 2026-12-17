@@ -2,6 +2,16 @@
 // last good crates.io refresh (scripts/refresh-crates.mjs). Everything is read
 // at build time; pages make no network calls.
 import snapshot from '../data/connectors.json';
+import preview from '../data/preview-connectors.json';
+
+const releasedIds = new Set(snapshot.connectors.map((connector) => connector.id));
+const previewById = new Map(
+  (import.meta.env.BASE_URL === '/dev/' ? preview.connectors : [])
+    .filter((connector) => !releasedIds.has(connector.id))
+    .map((connector) => [connector.id, connector]),
+);
+const inventory = [...snapshot.connectors, ...previewById.values()];
+const previewCrates = new Set([...previewById.values()].map((connector) => connector.crate));
 
 const cratesModules = import.meta.glob('../data/crates.json', { eager: true });
 const crates = Object.values(cratesModules)[0]?.default ?? { fetched_at: null, crates: {}, community: [] };
@@ -14,14 +24,16 @@ const categoryLabel = Object.fromEntries(snapshot.categories.map((c) => [c.id, c
 
 export const categories = snapshot.categories;
 export const tiers = snapshot.tiers;
-export const faucetVersion = snapshot.faucet_version;
+export const hasPreviewConnectors = previewById.size > 0;
+export const catalogLabel = hasPreviewConnectors ? 'Development preview' : `faucet ${snapshot.faucet_version}`;
 export const fetchedAt = crates.fetched_at;
 
 export function connectors() {
-  return snapshot.connectors
+  return inventory
     .map((c) => ({
       ...c,
       slug: c.id,
+      previewCommit: previewById.has(c.id) ? preview.commit : null,
       categoryLabel: categoryLabel[c.category] ?? c.category,
       tier: c.conformance?.tier ?? 'draft',
       score: c.conformance?.score ?? 0,
@@ -31,7 +43,9 @@ export function connectors() {
 }
 
 export function community() {
-  return [...(crates.community ?? [])].sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0));
+  return (crates.community ?? [])
+    .filter((connector) => !previewCrates.has(connector.name))
+    .sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0));
 }
 
 export function tierLabel(id) {
@@ -115,11 +129,10 @@ export function capabilityRows(c) {
   return rows;
 }
 
-// Site-wide connector counts, so every page tracks the release snapshot.
 export const counts = {
-  total: snapshot.connectors.length,
-  sources: snapshot.connectors.filter((c) => c.kind === 'source').length,
-  sinks: snapshot.connectors.filter((c) => c.kind === 'sink').length,
+  total: inventory.length,
+  sources: inventory.filter((c) => c.kind === 'source').length,
+  sinks: inventory.filter((c) => c.kind === 'sink').length,
 };
 
 // One card per category: each system named once, even when it ships both a
@@ -128,7 +141,7 @@ export function categoryGroups() {
   return snapshot.categories
     .map((cat) => ({
       name: cat.label,
-      items: [...new Set(snapshot.connectors.filter((c) => c.category === cat.id).map((c) => c.title))].sort(
+      items: [...new Set(inventory.filter((c) => c.category === cat.id).map((c) => c.title))].sort(
         (a, b) => a.localeCompare(b),
       ),
     }))

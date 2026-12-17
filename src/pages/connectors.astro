@@ -11,7 +11,7 @@ import {
   fmtInt,
   fmtDate,
   fetchedAt,
-  faucetVersion,
+  catalogLabel,
   DOCS,
 } from '../lib/connectors.js';
 
@@ -29,7 +29,7 @@ const haystack = (c) =>
 
 <Base
   title="Connectors — faucet-stream"
-  description={`Every faucet-stream connector: ${sources} sources and ${sinks} sinks, each with its capabilities, conformance score, install line and config schema.`}
+  description={`Browse ${sources} sources and ${sinks} sinks in the connector catalog, with their capabilities, conformance scores, and configuration.`}
 >
   <Header />
   <main id="main">
@@ -40,10 +40,10 @@ const haystack = (c) =>
         <p class="hub-lede" data-reveal style="--reveal-delay:.1s">
           Every connector shares the same auth, pagination, batching and state model. Each page
           below shows what the connector guarantees, how mature it is, how to install it and every
-          config field it takes — generated from the engine, so it matches the release you run.
+          config field it takes. The catalog is generated from the engine.
         </p>
         <p class="hub-asof">
-          faucet {faucetVersion}{asOf && <> · crates.io data as of {asOf}</>}
+          {catalogLabel}{asOf && <> · crates.io data as of {asOf}</>}
         </p>
       </div>
     </section>
