@@ -34,7 +34,7 @@ const posts = [
   {
     title: 'Flat memory at a million rows',
     blurb:
-      'faucet streams page-by-page instead of buffering the result set, so a million-row extract holds roughly the same resident memory as a thousand-row one. Backpressure, not buffering.',
+      'The CSV benchmark measured peak memory on one row and a million rows. See how streaming in bounded pages affects process memory.',
     href: `${base}blog/flat-memory`,
     date: 'August 25, 2026',
     tags: ['Performance', 'Streaming'],
@@ -50,7 +50,7 @@ const posts = [
   {
     title: "The Value tax: when Arrow saves you (and when it doesn't)",
     blurb:
-      "Converting Arrow to JSON and back at every connector boundary is pure tax — up to 7–9× the useful work. When both ends speak Arrow, faucet negotiates a zero-cost columnar fast path.",
+      "See what an Arrow-to-JSON round trip costs on the current CLI and when a pipeline can carry Arrow batches directly.",
     href: `${base}blog/the-value-tax`,
     date: 'August 25, 2026',
     tags: ['Performance', 'Columnar'],

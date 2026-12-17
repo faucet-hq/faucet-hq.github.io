@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { counts } from '../lib/connectors.js';
+import { csv, shortCount } from '../lib/benchmark-results.js';
 
 interface Props {
   title?: string;
@@ -9,7 +10,7 @@ interface Props {
 
 const {
   title = 'faucet-stream — move data at Rust speed',
-  description = `A fast, config-driven data-movement platform for Rust. ${counts.total} source & sink connectors, governance in flight, shipped as a single binary. 701k rows/s on a 1M-row move — ~80× faster than Meltano.`,
+  description = `A fast, config-driven data-movement platform for Rust. ${counts.total} source & sink connectors, governance in flight, shipped as a single binary. ${shortCount.format(csv.faucet.rowsPerSecond)} rows/s on a 1M-row CSV-to-JSONL benchmark.`,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;

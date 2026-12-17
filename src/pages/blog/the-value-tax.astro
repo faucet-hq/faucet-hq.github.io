@@ -1,5 +1,9 @@
 ---
 import BlogPost from '../../layouts/BlogPost.astro';
+import { arrowConversion } from '../../lib/benchmark-results.js';
+
+const page = arrowConversion.pages[0];
+const base = import.meta.env.BASE_URL;
 ---
 <BlogPost
   title="The Value tax: when Arrow saves you (and when it doesn't)"
@@ -15,8 +19,8 @@ import BlogPost from '../../layouts/BlogPost.astro';
     <p>
       faucet-stream's record is a JSON value. That's the right default — schema-flexible, easy for
       any connector, and the substrate every governance rule operates on. But some connectors are
-      columnar to the core: a Parquet file is Apache Arrow on disk; BigQuery streams Arrow; Delta
-      and the object stores are columnar. When a columnar source feeds a columnar sink, decoding
+      columnar to the core. Parquet readers can decode files into Arrow batches, and BigQuery
+      can stream Arrow directly. When a columnar source feeds a columnar sink, decoding
       each Arrow batch into JSON rows and re-encoding it back to Arrow is pure <b>tax</b> — work
       that produces nothing.
     </p>
@@ -24,9 +28,10 @@ import BlogPost from '../../layouts/BlogPost.astro';
   <section>
     <h2>How big is the tax?</h2>
     <p>
-      We measured it. On a six-column analytical page, a single <b>Arrow → Value → Arrow</b>
-      round-trip costs roughly <b>7–9× the entire Parquet decode+encode</b> it wraps — and it's
-      paid at <em>every</em> connector boundary. The conversion is larger than the useful work.
+      On a six-column, {page.rows}-row page, the production <b>Arrow → Value → Arrow</b>
+      round trip took <b>{page.production}</b>. In-memory Parquet decode and encode cost
+      {page.parquet} combined on the same fixture. The columnar path skips the row conversion.
+      <a href={arrowConversion.run}>Measurement log</a>.
     </p>
   </section>
   <section>
@@ -56,7 +61,7 @@ import BlogPost from '../../layouts/BlogPost.astro';
     <p>
       This is the short version. The full mechanism — how the path is negotiated, which connectors
       are Arrow-native, and the exact numbers — is in the paper:
-      <a href="https://faucet-hq.github.io/papers/columnar-fast-path">A Zero-Cost Columnar Fast Path</a>.
+      <a href={`${base}papers/columnar-fast-path`}>A Zero-Cost Columnar Fast Path</a>.
     </p>
   </section>
 </BlogPost>

@@ -3,58 +3,47 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CTA from '../components/CTA.astro';
+import {
+  approximateRatio, comparison, count, csv, databaseCopy, memoryRatio,
+  parquet, parquetRssReduction, parquetSpeedup, shortCount, speedup,
+} from '../lib/benchmark-results.js';
 
 const REPO_BENCH = 'https://github.com/faucet-hq/faucet-stream/blob/main/BENCHMARKS.md';
 const HARNESS = 'https://github.com/faucet-hq/faucet-stream/tree/main/benchmarks';
-const PARQUET_RUN = 'https://github.com/faucet-hq/faucet-stream/actions/runs/49988802000';
-
 const stats = [
-  { n: '701k', l: 'rows / second', s: 'Scenario A, 1M rows' },
-  { n: '20', l: 'MiB peak RAM', s: 'vs Meltano 819 MiB' },
-  { n: '~80×', l: 'faster (best case)', s: 'CSV → JSONL' },
+  { n: shortCount.format(csv.faucet.rowsPerSecond), l: 'rows / second', s: 'Scenario A, 1M rows' },
+  { n: String(Math.round(csv.faucet.rss)), l: 'MiB peak RSS', s: `vs Meltano ${Math.round(csv.meltano.rss)} MiB` },
+  { n: approximateRatio(speedup(csv)), l: 'faster', s: 'CSV → JSONL' },
   { n: '1:1', l: 'row parity', s: '1,000,000 = 1,000,000' },
 ];
 
-// Real numbers from BENCHMARKS.md (Apple M3 Pro, 1M rows, hyperfine 5 runs, 2026-10-16, Meltano 4.4.1).
-const scenarios = [
-  {
-    key: 'A — CSV → JSONL',
-    bottleneck: 'parse / serialize (best case)',
-    faucet: '700,574',
-    meltano: '8,698',
-    tputGap: '~80×',
-    mem: '20.1 vs 818.8 MiB',
-    memGap: '~40×',
-  },
-  {
-    key: 'B — Postgres → JSONL',
-    bottleneck: 'typed row decode',
-    faucet: '191,124',
-    meltano: '7,931',
-    tputGap: '~24×',
-    mem: '21.7 vs 621.0 MiB',
-    memGap: '~29×',
-  },
-  {
-    key: 'C — Postgres → Postgres',
-    bottleneck: 'destination write (sink-bound)',
-    faucet: '117,147 (copy)',
-    meltano: '12,186',
-    tputGap: '~10×',
-    mem: '33.8 vs 690.3 MiB',
-    memGap: '~20×',
-  },
-];
+const scenarios = comparison.scenarios.map((scenario) => {
+  const { faucet, meltano } = scenario;
+  return {
+    key: scenario.name,
+    bottleneck: scenario.bottleneck,
+    faucet: count.format(faucet.rowsPerSecond) + (faucet.method ? ` (${faucet.method})` : ''),
+    meltano: count.format(meltano.rowsPerSecond) + (meltano.method ? ` (${meltano.method})` : ''),
+    tputGap: approximateRatio(speedup(scenario)),
+    mem: `${faucet.rss.toFixed(1)} vs ${meltano.rss.toFixed(1)} MiB`,
+    memGap: approximateRatio(memoryRatio(scenario)),
+  };
+});
 
-// throughput bar (Scenario A) — proportional; memory bar tracks value (lower better)
-const tp = [
-  { t: 'faucet-stream', v: '701,000 rows/s', pct: 100, self: true },
-  { t: 'Meltano (Singer)', v: '8,700 rows/s', pct: 4 },
+const tools = [
+  { t: 'faucet-stream', result: csv.faucet, self: true },
+  { t: 'Meltano (Singer)', result: csv.meltano },
 ];
-const mem = [
-  { t: 'faucet-stream', v: '20 MiB', pct: 3, self: true },
-  { t: 'Meltano (Singer)', v: '819 MiB', pct: 100 },
-];
+const tp = tools.map((tool) => ({
+  ...tool,
+  v: `${count.format(tool.result.rowsPerSecond)} rows/s`,
+  pct: tool.result.rowsPerSecond / Math.max(csv.faucet.rowsPerSecond, csv.meltano.rowsPerSecond) * 100,
+}));
+const mem = tools.map((tool) => ({
+  ...tool,
+  v: `${Math.round(tool.result.rss)} MiB`,
+  pct: tool.result.rss / Math.max(csv.faucet.rss, csv.meltano.rss) * 100,
+}));
 ---
 
 <Base
@@ -72,6 +61,13 @@ const mem = [
           and see how faucet-stream compares with Meltano on three batch workloads.
           Each benchmark uses identical inputs for the paths it compares.
         </p>
+        <p class="lede">
+          The published 1M-row CSV throughput fell <b>40.9%</b>, from 700,574 rows/s on an M3 Pro to
+          {count.format(csv.faucet.rowsPerSecond)} rows/s on a four-vCPU Ubuntu runner.
+          Wall time rose 69.0% and peak RSS rose 20.4%. On the same M4 Pro, faucet
+          throughput increased <b>16.7%</b> from v1.14.0 to the current CLI.
+          <a href={`${REPO_BENCH}#changes-from-the-previous-published-results`}>Where the numbers changed</a>.
+        </p>
         <div class="stat-row" data-reveal style="--reveal-delay:.14s">
           {stats.map((s) => (
             <div class="stat">
@@ -88,7 +84,7 @@ const mem = [
       <div class="wrap">
         <div class="band-head" data-reveal>
           <span class="eyebrow eyebrow--onDark">Scenario A · CSV → JSONL · 1M rows</span>
-          <h2>The best case, in two pictures.</h2>
+          <h2>Throughput and peak memory</h2>
         </div>
         <div class="charts" data-reveal style="--reveal-delay:.1s">
           <div class="chart">
@@ -119,14 +115,15 @@ const mem = [
       <div class="wrap">
         <div class="section-head" data-reveal>
           <span class="eyebrow">Meltano comparison</span>
-          <h2>The gap shrinks as the work moves from parse-bound to sink-bound.</h2>
-          <p>Quote the ~80× CSV figure as the upper bound, not the typical case. When the
-          database write dominates, both tools hit the same wall and the gap narrows to ~10×.</p>
+          <h2>Throughput and memory by workload</h2>
+          <p>The measured gap was {approximateRatio(speedup(csv))} for CSV to JSONL and
+          {approximateRatio(speedup(databaseCopy))} for Postgres to Postgres. Scenario C uses
+          faucet COPY and Meltano's default INSERT loader.</p>
         </div>
         <div class="scroll" data-reveal>
           <table class="bench">
             <thead>
-              <tr><th>Scenario</th><th>Bottleneck</th><th>faucet (rows/s)</th><th>Meltano</th><th>Throughput gap</th><th>Peak RAM (faucet vs Meltano)</th><th>Memory gap</th></tr>
+              <tr><th>Scenario</th><th>Main work</th><th>faucet (rows/s)</th><th>Meltano</th><th>Throughput gap</th><th>Peak RSS (faucet vs Meltano)</th><th>RSS ratio (Meltano ÷ faucet)</th></tr>
             </thead>
             <tbody>
               {scenarios.map((s) => (
@@ -151,9 +148,12 @@ const mem = [
         <div class="section-head" data-reveal>
           <h2>PostgreSQL to Parquet</h2>
           <p>
-            The production CLI's opt-in columnar path ran <b>2.08× as fast</b> as the
-            default row path and used <b>50.5% less peak memory</b> on 10 million rows.
+            The production CLI's opt-in columnar path ran <b>{parquetSpeedup}× as fast</b> as the
+            default row path and used <b>{parquetRssReduction}% less peak memory</b> on 10 million rows.
             Both paths wrote local Snappy Parquet with an inferred schema.
+            The earlier Intel runner built the same CLI sources and measured 30.26 s and
+            179.9 MiB for the columnar path. This AMD run took 12.8% longer and used 17.8%
+            more peak RSS for that path.
           </p>
         </div>
         <div class="scroll" data-reveal>
@@ -162,17 +162,16 @@ const mem = [
               <tr><th>CLI path</th><th>Median wall time</th><th>Median peak RSS</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Default rows</th><td class="mono">62.83 s</td><td class="mono">363.6 MiB</td></tr>
-              <tr><th scope="row">Opt-in columnar</th><td class="mono strong">30.26 s</td><td class="mono strong">179.9 MiB</td></tr>
+              <tr><th scope="row">Default rows</th><td class="mono">{parquet.row.seconds.toFixed(2)} s</td><td class="mono">{parquet.row.rss.toFixed(1)} MiB</td></tr>
+              <tr><th scope="row">Opt-in columnar</th><td class="mono strong">{parquet.columnar.seconds.toFixed(2)} s</td><td class="mono strong">{parquet.columnar.rss.toFixed(1)} MiB</td></tr>
             </tbody>
           </table>
         </div>
         <div class="section-head">
           <p>
-            Three measured runs after one warmup on a four-vCPU Ubuntu 24.04 runner
-            with PostgreSQL 16.16 on loopback. Every Parquet comparison matched values,
+            Three measured runs after one warmup on {parquet.environment}. Every Parquet comparison matched values,
             field types, nullability, and column order for all 10 million rows.
-            <a href={PARQUET_RUN}>Benchmark run</a> · <a href={`${HARNESS}/postgres-parquet`}>Reproduce it</a>
+            <a href={parquet.run}>Benchmark run</a> · <a href={`${HARNESS}/postgres-parquet`}>Reproduce it</a>
           </p>
         </div>
       </div>
@@ -182,7 +181,7 @@ const mem = [
       <div class="wrap run-grid">
         <div class="run-copy" data-reveal>
           <span class="eyebrow">Run it yourself</span>
-          <h2>One independent confirmation beats a new connector.</h2>
+          <h2>Run the benchmark on your machine.</h2>
           <p>
             The harness lives in <a href={HARNESS}><code>benchmarks/</code></a>. It generates a
             seeded dataset (byte-identical for both tools), times with <code>hyperfine</code>
@@ -192,7 +191,13 @@ const mem = [
           <ul class="ticks">
             <li><b>Scenario A</b> needs no infra — just the CLI.</li>
             <li><b>B &amp; C</b> add Docker Postgres.</li>
-            <li>Reported run: Apple M3 Pro, 12 cores, 18 GiB, macOS.</li>
+            <li>
+              Each tool used one warmup. Scenarios A and B used {comparison.repeats[0]} timed
+              runs per tool, and Scenario C used {comparison.repeats[2]}.
+              <a href={comparison.run}>Scenarios A and B</a> ·
+              <a href={comparison.databaseRun}>Scenario C</a>
+            </li>
+            <li>{comparison.environment}, {comparison.date}.</li>
           </ul>
           <a class="btn btn--ghost" href={REPO_BENCH}>Full methodology &amp; caveats →</a>
         </div>
@@ -216,10 +221,21 @@ make bench-smoke
 
     <section class="wrap caveats" data-reveal>
       <p>
-        <b>Read before quoting.</b> This measures single-machine batch throughput of specific
-        moves — not distributed throughput, connector breadth, or correctness. Sink- and
-        API-bound moves narrow the gap further. Found a case where faucet doesn't win?
-        <a href={REPO_BENCH}>Open an issue or PR</a> with your <code>benchmarks/results/</code>.
+        The 1M-row version comparison on an Apple M4 Pro measured 877,439 → 1,024,314 CSV
+        rows/s with byte-identical output and 0.8% lower peak RSS. On 100,000 rows,
+        throughput rose 10.4% and peak RSS rose 2.2% (17.72 to 18.11 MiB).
+        <a href={`${REPO_BENCH}#csv-to-jsonl-across-faucet-versions`}>Version comparison</a>.
+      </p>
+      <p>
+        Testing both versions on one Linux runner showed 91.8% higher throughput and 1.1%
+        lower peak RSS for PostgreSQL to JSONL. PostgreSQL COPY throughput rose 56.5% and
+        peak RSS fell 5.1%. Both comparisons moved and verified one million rows.
+        <a href={`${REPO_BENCH}#postgresql-pipelines-across-faucet-versions`}>PostgreSQL version comparison</a>.
+      </p>
+      <p>
+        These figures describe specific local batch runs. Connector settings, record shapes,
+        and the host affect throughput.
+        <a href={`${REPO_BENCH}#engine-microbenchmarks`}>Engine microbenchmarks</a>.
       </p>
     </section>
 

@@ -1,30 +1,35 @@
 ---
+import { approximateRatio, count, csv, memoryRatio, parquetSpeedup, speedup } from '../lib/benchmark-results.js';
+
 const BENCH = `${import.meta.env.BASE_URL}benchmarks`;
-// Bar length tracks the raw value, so the "better" tool is visibly bigger for
-// throughput (higher = better) and visibly *smaller* for memory (lower = better).
-// A tiny floor keeps the losing/winning sliver visible.
-const rows = [
-  { tool: 'faucet-stream', val: '701,000', unit: 'rows/s', pct: 100, self: true },
-  { tool: 'Meltano (Singer)', val: '8,700', unit: 'rows/s', pct: 4 },
+const tools = [
+  { tool: 'faucet-stream', result: csv.faucet, self: true },
+  { tool: 'Meltano (Singer)', result: csv.meltano },
 ];
-const mem = [
-  { tool: 'faucet-stream', val: '20', unit: 'MiB', pct: 3, self: true },
-  { tool: 'Meltano (Singer)', val: '819', unit: 'MiB', pct: 100 },
-];
+const rows = tools.map((tool) => ({
+  ...tool,
+  val: count.format(tool.result.rowsPerSecond),
+  unit: 'rows/s',
+  pct: tool.result.rowsPerSecond / Math.max(csv.faucet.rowsPerSecond, csv.meltano.rowsPerSecond) * 100,
+}));
+const mem = tools.map((tool) => ({
+  ...tool,
+  val: String(Math.round(tool.result.rss)),
+  unit: 'MiB',
+  pct: tool.result.rss / Math.max(csv.faucet.rss, csv.meltano.rss) * 100,
+}));
 ---
 
 <section class="bench section" id="benchmarks">
   <div class="wrap bench-grid">
     <div class="bench-copy" data-reveal>
       <span class="eyebrow eyebrow--dark">Benchmarks</span>
-      <h2>The same million rows — <span class="hl">1.4&#8239;seconds</span>, not two&nbsp;minutes.</h2>
+      <h2>A million CSV rows in <span class="hl">{csv.faucet.seconds.toFixed(2)} seconds.</span></h2>
       <p>
-        A reproducible 1M-row CSV → JSONL move: faucet-stream finishes in ~1.4s;
-        Meltano takes nearly two minutes to deliver the same rows. That's the
-        best case (it maximally exposes Python's per-row overhead) — sink-bound moves
-        like Postgres → Postgres narrow the gap. On a separate 10M-row PostgreSQL
-        to Parquet benchmark, the opt-in columnar CLI ran <b>2.08× as fast</b> as the
-        default row path with half the peak memory.
+        On a four-vCPU Ubuntu runner, faucet-stream wrote one million CSV rows to JSONL in {csv.faucet.seconds.toFixed(2)} s,
+        and Meltano took {csv.meltano.seconds.toFixed(2)} s. On a separate 10-million-row
+        PostgreSQL to Parquet benchmark, the opt-in columnar CLI ran
+        <b>{parquetSpeedup}× as fast</b> as the default row path.
       </p>
       <a class="btn btn--onDark" href={BENCH}>See the full benchmarks →</a>
     </div>
@@ -57,7 +62,7 @@ const mem = [
       </div>
 
       <p class="bench-foot">
-        ~80× faster · ~40× less memory · exact row parity · single binary, no daemon
+        {approximateRatio(speedup(csv))} faster · {approximateRatio(memoryRatio(csv))} less peak memory · exact row parity · single binary, no daemon
       </p>
     </div>
   </div>

@@ -4,6 +4,7 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import CTA from '../../components/CTA.astro';
 import Votes from '../../components/Votes.astro';
+import { arrowConversion, parquet, parquetSpeedup } from '../../lib/benchmark-results.js';
 
 const DOCS = 'https://faucet-hq.github.io/faucet-stream/';
 const base = import.meta.env.BASE_URL;
@@ -20,14 +21,7 @@ const gates = [
   ['Sink is not in overwrite mode', 'overwrite reconciles at the row level'],
 ];
 
-// RFC-0002 micro-benchmarks (Apple silicon, criterion, a 6-column analytical
-// page). The "tax" column is one Arrow→Value→Arrow round-trip — paid at EVERY
-// connector boundary on the row path, and eliminated on the fast path.
-const tax = [
-  ['1,000', '698 µs', '101 µs', '~6.9×'],
-  ['10,000', '7.01 ms', '0.93 ms', '~7.5×'],
-  ['50,000', '41.7 ms', '4.78 ms', '~8.7×'],
-];
+const BENCH = 'https://github.com/faucet-hq/faucet-stream/blob/main/BENCHMARKS.md';
 ---
 
 <Base
@@ -51,7 +45,7 @@ const tax = [
         </p>
         <div class="meta">
           <span>faucet-stream</span><span>·</span><span>~11 min read</span><span>·</span>
-          <span>Micro-benchmarked; end-to-end run pending</span>
+          <span>Microbenchmark and production CLI measurements</span>
           <span class="no-print">·</span><a class="pdf no-print" href={`${base}papers/columnar-fast-path.pdf`} download>Download PDF</a>
         </div>
         <p class="print-only online">Online version: https://faucet-hq.github.io/papers/columnar-fast-path</p>
@@ -86,8 +80,7 @@ const tax = [
           Movement Path</a>).
         </p>
         <p>
-          But some connectors are columnar to their core. A Parquet file is Arrow record
-          batches on disk. BigQuery's Storage Read API streams Arrow. Delta and the object-store
+          But some connectors are columnar to their core. A Parquet reader can decode a file to Arrow record batches. BigQuery's Storage Read API streams Arrow. Delta and the object-store
           formats are columnar. When such a source feeds such a sink, the default path decodes
           each Arrow batch into a vector of JSON values and then immediately re-encodes those
           values back into an Arrow batch for the sink. The data ends where it began — columnar —
@@ -95,10 +88,9 @@ const tax = [
         </p>
         <div class="callout">
           <p>
-            We measured that round trip directly. On a six-column analytical page, a single
-            <b>Arrow→Value→Arrow</b> conversion costs <b>~7–9× the entire Parquet decode+encode</b>
-            it wraps — and it is paid at <em>every</em> boundary in the pipeline. The tax is
-            larger than the useful work.
+            The conversion was measured on a six-column analytical fixture at three page sizes.
+            The latest run measures the production conversion functions alongside the legacy Arrow
+            JSON adapter and the time spent encoding and decoding Parquet in memory.
           </p>
         </div>
       </section>
@@ -195,24 +187,26 @@ const tax = [
       <section>
         <h2>5. What is saved — and what still costs</h2>
         <p>
-          On a true native chain the fast path eliminates the value round trip at every boundary.
-          The measured tax it removes, per page:
+          The fast path eliminates the row round trip. These Criterion estimates use the same
+          six-column fixture on {arrowConversion.environment}. The Parquet column sums the
+          separately timed in-memory decode and encode operations.
+          <a href={arrowConversion.run}>Measurement log</a>.
         </p>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Rows / page</th><th>Arrow→Value→Arrow (tax removed)</th><th>Parquet decode+encode (real work)</th><th>Tax ÷ work</th></tr></thead>
+            <thead><tr><th>Rows per page</th><th>Production Arrow → Value → Arrow</th><th>Legacy Arrow JSON round trip</th><th>Parquet decode + encode</th></tr></thead>
             <tbody>
-              {tax.map((r) => (<tr><td>{r[0]}</td><td class="yes">{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td></tr>))}
+              {arrowConversion.pages.map((page) => (
+                <tr><td>{page.rows}</td><td class="yes">{page.production}</td><td>{page.legacy}</td><td>{page.parquet}</td></tr>
+              ))}
             </tbody>
           </table>
         </div>
         <p>
-          The honest counterpoint: <b>"zero-cost" is about the abstraction, not the I/O.</b> The
-          fast path removes the value tax; it does not remove the cost of columnar work itself. A
-          Parquet or Snowflake sink still encodes each Arrow batch to Parquet and uploads it — that
-          is irreducible. The conversion shim, when it <em>is</em> used, is not zero-copy either: it
-          moves through an Arrow-JSON encoder/decoder. What the fast path guarantees is that on a
-          negotiated native chain, none of that shim runs at all.
+          End to end, the production CLI's opt-in columnar path ran <b>{parquetSpeedup}× as fast</b>
+          as its default row path on 10 million rows from PostgreSQL to local Snappy Parquet with
+          an inferred schema. All runs matched values, types, nullability, and field order.
+          <a href={parquet.run}>Production CLI benchmark</a>.
         </p>
       </section>
 
@@ -259,12 +253,10 @@ const tax = [
           <li><b>"Zero-cost" means the abstraction, not the encode.</b> The default path is
             byte-identical with the feature off, and the fast path removes the value tax — but
             Arrow→Parquet encoding and upload remain, and are the real cost on a columnar sink.</li>
-          <li><b>The conversion shim is not zero-copy.</b> When a page does cross the row boundary,
-            it goes through an Arrow-JSON encoder/decoder — allocating, not aliasing. The win is in
-            <em>not</em> crossing, not in crossing cheaply.</li>
-          <li><b>The published numbers are micro-benchmarks.</b> They measure the conversion tax and
-            the Parquet round trip in isolation. An end-to-end throughput figure for a live columnar
-            pipeline — <b>[measurement TBD]</b> — is not yet published.</li>
+          <li><b>Crossing the row boundary allocates.</b> The production conversion materializes
+            JSON values or Arrow arrays. The in-memory results cover the six-column fixture.
+            The end-to-end result covers one PostgreSQL query and a local Parquet sink.
+            <a href={`${BENCH}#arrow-conversion-microbenchmark`}>Benchmark methods</a>.</li>
           <li><b>Only the SQL transform is columnar.</b> Any other transform, or any governance
             stage, returns the pipeline to the row path — correct, but taxed.</li>
           <li><b>Not every columnar connector is on the path.</b> Some connectors that link Arrow

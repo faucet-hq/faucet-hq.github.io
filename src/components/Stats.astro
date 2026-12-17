@@ -1,10 +1,11 @@
 ---
 import { counts } from '../lib/connectors.js';
+import { approximateRatio, csv, shortCount, speedup } from '../lib/benchmark-results.js';
 
 const stats = [
   { n: String(counts.total), l: 'connectors', s: `${counts.sources} sources · ${counts.sinks} sinks` },
-  { n: '701k', l: 'rows / second', s: '1M-row CSV → JSONL' },
-  { n: '~80×', l: 'faster than Meltano', s: 'exact row parity' },
+  { n: shortCount.format(csv.faucet.rowsPerSecond), l: 'rows / second', s: '1M-row CSV → JSONL on Ubuntu' },
+  { n: approximateRatio(speedup(csv)), l: 'faster than Meltano', s: 'CSV → JSONL' },
   { n: '1', l: 'binary to ship', s: 'no daemon, no runtime' },
 ];
 ---
