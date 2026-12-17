@@ -1,4 +1,6 @@
 ---
+import { count, csv } from '../lib/benchmark-results.js';
+
 // The signature: a live pipeline. Data packets stream source -> transform -> sink
 // while a throughput readout counts up to the real benchmark number.
 const nodes = [
@@ -49,13 +51,13 @@ const nodes = [
 
   <div class="flow-meter">
     <div class="meter-main">
-      <span class="meter-num" data-countup="700574">0</span>
+      <span class="meter-num" data-countup={csv.faucet.rowsPerSecond}>{count.format(csv.faucet.rowsPerSecond)}</span>
       <span class="meter-unit">rows/s</span>
     </div>
     <div class="meter-side">
-      <span><b>20</b> MiB RAM</span>
+      <span><b>{Math.round(csv.faucet.rss)}</b> MiB peak RSS</span>
       <span class="meter-sep" aria-hidden="true">·</span>
-      <span>bounded &amp; streaming</span>
+      <span>CSV → JSONL benchmark</span>
     </div>
   </div>
 </figure>
