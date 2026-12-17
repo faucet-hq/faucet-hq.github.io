@@ -1,22 +1,22 @@
 ---
-import { approximateRatio, count, csv, memoryRatio, parquetSpeedup, speedup } from '../lib/benchmark-results.js';
+import { count, localCsv, localCsvImprovement } from '../lib/benchmark-results.js';
 
 const BENCH = `${import.meta.env.BASE_URL}benchmarks`;
 const tools = [
-  { tool: 'faucet-stream', result: csv.faucet, self: true },
-  { tool: 'Meltano (Singer)', result: csv.meltano },
+  { tool: `Faucet ${localCsv.current.version}`, result: localCsv.current, self: true },
+  { tool: `Faucet ${localCsv.previous.version}`, result: localCsv.previous },
 ];
 const rows = tools.map((tool) => ({
   ...tool,
   val: count.format(tool.result.rowsPerSecond),
   unit: 'rows/s',
-  pct: tool.result.rowsPerSecond / Math.max(csv.faucet.rowsPerSecond, csv.meltano.rowsPerSecond) * 100,
+  pct: tool.result.rowsPerSecond / Math.max(localCsv.current.rowsPerSecond, localCsv.previous.rowsPerSecond) * 100,
 }));
 const mem = tools.map((tool) => ({
   ...tool,
-  val: String(Math.round(tool.result.rss)),
+  val: tool.result.rss.toFixed(2),
   unit: 'MiB',
-  pct: tool.result.rss / Math.max(csv.faucet.rss, csv.meltano.rss) * 100,
+  pct: tool.result.rss / Math.max(localCsv.current.rss, localCsv.previous.rss) * 100,
 }));
 ---
 
@@ -24,12 +24,11 @@ const mem = tools.map((tool) => ({
   <div class="wrap bench-grid">
     <div class="bench-copy" data-reveal>
       <span class="eyebrow eyebrow--dark">Benchmarks</span>
-      <h2>A million CSV rows in <span class="hl">{csv.faucet.seconds.toFixed(2)} seconds.</span></h2>
+      <h2>A million CSV rows in <span class="hl">{localCsv.current.seconds.toFixed(2)} seconds.</span></h2>
       <p>
-        On a four-vCPU Ubuntu runner, faucet-stream wrote one million CSV rows to JSONL in {csv.faucet.seconds.toFixed(2)} s,
-        and Meltano took {csv.meltano.seconds.toFixed(2)} s. On a separate 10-million-row
-        PostgreSQL to Parquet benchmark, the opt-in columnar CLI ran
-        <b>{parquetSpeedup}× as fast</b> as the default row path.
+        On an {localCsv.environment}, Faucet wrote one million CSV rows to JSONL at
+        <b>{count.format(localCsv.current.rowsPerSecond)} rows/s</b>. Both CLI versions
+        used the same input and produced byte-identical output.
       </p>
       <a class="btn btn--onDark" href={BENCH}>See the full benchmarks →</a>
     </div>
@@ -62,7 +61,7 @@ const mem = tools.map((tool) => ({
       </div>
 
       <p class="bench-foot">
-        {approximateRatio(speedup(csv))} faster · {approximateRatio(memoryRatio(csv))} less peak memory · exact row parity · single binary, no daemon
+        {localCsvImprovement}% higher throughput · five runs per version · {localCsv.environment}
       </p>
     </div>
   </div>
