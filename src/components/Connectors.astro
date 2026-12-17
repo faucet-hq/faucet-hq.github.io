@@ -1,5 +1,5 @@
 ---
-import { categoryGroups, counts } from '../lib/connectors.js';
+import { categoryGroups, counts, hasPreviewConnectors } from '../lib/connectors.js';
 
 const CONNECTORS = `${import.meta.env.BASE_URL}connectors`;
 const groups = categoryGroups();
@@ -12,7 +12,7 @@ const groups = categoryGroups();
         <span class="eyebrow">Connectors</span>
         <h2>{counts.sources} sources. {counts.sinks} sinks. One config grammar.</h2>
         <p>
-          This catalog follows the released CLI. Every connector shares the same
+          {hasPreviewConnectors ? 'The development catalog includes upcoming connectors.' : 'This catalog follows the released CLI.'} Every connector shares the same
           auth, pagination, batching, and state model —
           so what you learn on one applies to all of them. Arrow-native fast paths run
           columnar end-to-end where both ends support it.

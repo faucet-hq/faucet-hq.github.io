@@ -54,4 +54,9 @@ src/
 - Typefaces: **Geist** (display/body) + **Geist Mono** (utility/data), self-hosted
 - Performance figures are documented in
   [`BENCHMARKS.md`](https://github.com/faucet-hq/faucet-stream/blob/main/BENCHMARKS.md).
-  Connector counts come from the same released CLI export used by the Connector Hub.
+  The production connector catalog and its counts come from the released CLI
+  export. The dev site also shows pending connectors recorded in
+  `src/data/preview-connectors.json` from a full engine build using
+  `faucet conformance --export --require-all`. Each preview entry has a
+  source-build command pinned to the recorded engine commit. The dev site uses
+  the released entry as soon as the next CLI export includes that connector.
