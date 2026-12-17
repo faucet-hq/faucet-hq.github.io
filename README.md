@@ -52,6 +52,6 @@ src/
 
 - Teal `#14B8A6`, deep teal `#0D9488`, slate ink `#0F172A`
 - Typefaces: **Geist** (display/body) + **Geist Mono** (utility/data), self-hosted
-- Numbers (712k rows/s, ~96×, 66 connectors) come from the library's
-  [`BENCHMARKS.md`](https://github.com/faucet-hq/faucet-stream/blob/main/BENCHMARKS.md)
-  and README — keep them in sync when those change.
+- Performance figures are documented in
+  [`BENCHMARKS.md`](https://github.com/faucet-hq/faucet-stream/blob/main/BENCHMARKS.md).
+  Connector counts come from the same released CLI export used by the Connector Hub.
