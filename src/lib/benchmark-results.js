@@ -1,5 +1,5 @@
 export const localCsv = {
-  environment: 'Apple M4 Pro',
+  environment: 'Apple M4 Pro running macOS',
   current: { version: '1.18.2', rowsPerSecond: 1_024_314, rss: 18.28, seconds: 0.9763 },
 };
 

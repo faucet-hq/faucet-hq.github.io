@@ -38,7 +38,7 @@ streams:
     primary_keys: [id]
     write: [overwrite, upsert]
   - name: events
-    source: { config: { path: /events, replication_method: { type: Incremental, replication_key: updated_at } } }
+    source: { config: { path: /events, replication_method: { type: Incremental }, replication_key: updated_at } }
     primary_keys: [id]
     write: [upsert, append]
 `;
@@ -52,9 +52,9 @@ sink:
   type: postgres
   config:
     connection_url: "\${param.dsn}"
-    auto_map: true
+    column_mapping: auto_map
 per_stream:
-  table: "\${stream}"
+  table_name: "\${stream}"
 `;
 const newFile = (dir: string, name: string, body: string) =>
   `${HUB_REPO}/new/main/${dir}?filename=${encodeURIComponent(name)}&value=${encodeURIComponent(body)}`;
@@ -86,8 +86,7 @@ origins:
         <p class="lede" data-reveal style="--reveal-delay:.1s">
           A <strong>source template</strong> describes one system once — auth, pagination,
           incremental cursors, and the streams it produces. A <strong>sink template</strong>
-          describes where rows land. Any source composes with any sink at run time, so a
-          template written for one warehouse works for every other destination here.
+          describes where rows land. The CLI composes compatible source and sink templates at run time.
         </p>
         <div class="hub-stats" id="hub-stats" data-reveal style="--reveal-delay:.14s" aria-live="polite">
           <a class="hstat" href="#sources"><span class="hstat-n" id="n-sources">…</span><span class="hstat-l">source templates</span></a>
@@ -95,7 +94,7 @@ origins:
           <a class="hstat" href="#compose"><span class="hstat-n" id="n-pairs">…</span><span class="hstat-l">compatible pairings</span></a>
           <a class="hstat" href="?owner=faucet-hq#sources" title="Show only the official templates"><span class="hstat-n" id="n-official">…</span><span class="hstat-l">official</span></a>
         </div>
-        <p class="hub-live" data-reveal style="--reveal-delay:.16s"><span class="live-dot" aria-hidden="true"></span><span id="hub-meta"></span></p>
+        <p class="hub-live" data-reveal style="--reveal-delay:.16s"><span class="live-dot" aria-hidden="true"></span><span id="hub-meta"></span>. A star counts one GitHub account that reacted 👍, ❤️ or 🚀 on a template discussion. GitHub tracks discussion upvotes separately.</p>
         <div class="actions" data-reveal style="--reveal-delay:.18s">
           <a class="btn" href="#publish">Publish a template</a>
         </div>
@@ -253,7 +252,7 @@ faucet serve --history sqlite:./faucet.db --templates-sync hub-sync.yaml</code><
     $('n-sinks').textContent = sinks.length;
     $('n-pairs').textContent = cat.compatiblePairs;
     $('n-official').textContent = sources.filter(H.isOfficial).length;
-    $('hub-meta').innerHTML = `Live from <a href="${H.HUB_REPO}" target="_blank" rel="noopener noreferrer">faucet-hq/template-hub</a>`;
+    $('hub-meta').innerHTML = `Catalog from <a href="${H.HUB_REPO}" target="_blank" rel="noopener noreferrer">faucet-hq/template-hub</a>`;
 
     // ── try a pairing ────────────────────────────────────────────────────
     const params = new URLSearchParams(location.search);

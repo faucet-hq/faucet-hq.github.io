@@ -16,22 +16,17 @@ const horizons = [
     tag: 'Now',
     heading: 'What we’re building',
     blurb:
-      'Finish the last production-reliability fixes, and broaden SaaS coverage through maintained templates on the REST and GraphQL engines instead of a native crate per API.',
+      'The active milestones cover production reliability and replication completeness. The Roadmap board carries their current priorities.',
     themes: [
       {
         title: 'Production reliability',
-        body: 'Status, lag, state tooling, versioned state and safe partial batches have shipped. What remains is making every file sink replace its output exactly as configured.',
-        issues: [753, 752],
+        body: 'Measure performance across the engine and connectors, and reduce reliance on unmaintained dependencies.',
+        issues: [1100, 1093],
       },
       {
-        title: 'SaaS via Template Hub',
-        body: 'A maintained starter set of SaaS source templates (Salesforce, HubSpot, Stripe and more), backed by the REST and GraphQL engine work those APIs need.',
-        issues: [724, 751, 747, 756, 755],
-      },
-      {
-        title: 'REST engine correctness',
-        body: 'Relative next-page links, replication binds on paginated URLs, nested replication keys and CSV null handling.',
-        issues: [750, 749, 748, 754, 746],
+        title: 'Replication completeness',
+        body: 'The milestone tracks Iceberg column decoding and catalog support, including work that depends on upstream releases.',
+        issues: [1124, 994, 982],
       },
     ],
   },
@@ -47,13 +42,8 @@ const horizons = [
         issues: [723],
       },
       {
-        title: 'Connector Hub',
-        body: 'An auto-generated, crates.io-backed catalog of first- and third-party connectors with conformance badges.',
-        issues: [572],
-      },
-      {
-        title: 'Windows',
-        body: 'Prebuilt Windows binaries and a PowerShell installer are built; they ship with the next CLI release.',
+        title: 'Distribution',
+        body: 'Prebuilt Windows binaries and a PowerShell installer are tracked for a future release.',
         issues: [565],
       },
     ],
@@ -123,6 +113,7 @@ const horizons = [
         tooling, versioned state, safe partial batches, local file connectors with Avro and
         ORC, and the Singer target bridge. The Connector Hub lists
         <b>{counts.sources} sources and {counts.sinks} sinks</b>{hasPreviewConnectors && ', including source builds'}.
+        The Template Hub includes maintained starters for Salesforce, HubSpot, Stripe, and more.
       </p>
     </section>
 

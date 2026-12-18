@@ -17,7 +17,7 @@ const rows = [
   { f: 'Single static binary', v: ['yes', 'no', 'no', 'n/a'] },
   { f: 'Config-driven (YAML/JSON)', v: ['yes', 'yes', 'via UI/API', 'via UI'] },
   { f: 'Embeddable as a library', v: ['yes (Rust)', 'no', 'no', 'no'] },
-  { f: 'Connectors', v: [`${counts.total} ${hasPreviewConnectors ? 'including source builds' : 'in the released CLI'}`, '600+ taps', '350+', '500+'] },
+  { f: 'Connectors', v: [`${counts.total} ${hasPreviewConnectors ? 'including source builds' : 'in the released CLI'}`, 'Singer catalog', '700+', '750+'] },
   { f: 'Runs existing Singer taps and targets', v: ['yes (bridges)', 'yes (native)', 'no', 'no'] },
   { f: 'Change data capture', v: ['yes', 'partial', 'yes', 'yes'] },
   { f: 'Incremental + resumable state', v: ['yes', 'yes', 'yes', 'yes'] },
@@ -85,8 +85,9 @@ import { approximateRatio, comparison, csv, speedup } from '../lib/benchmark-res
         </table>
       </div>
       <p class="foot">
-        Reflects the general shape of each tool as of 2026 — check each project for current
-        details. Full six-way table (incl. Benthos / Redpanda Connect and Vector) in the
+        See the <a href="https://hub.meltano.com/singer/">Singer</a>,
+        <a href="https://airbyte.com/connectors">Airbyte</a>, and
+        <a href="https://www.fivetran.com/connectors">Fivetran</a> catalogs for current coverage. Full six-way table (incl. Benthos / Redpanda Connect and Vector) in the
         <a href={README}>README</a>. Performance claims: <a href={BENCH}>benchmarks</a>.
       </p>
     </section>
