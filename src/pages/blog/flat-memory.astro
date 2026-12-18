@@ -1,5 +1,8 @@
 ---
 import BlogPost from '../../layouts/BlogPost.astro';
+import { approximateRatio, comparison, memoryRatio } from '../../lib/benchmark-results.js';
+
+const postgresToJsonl = comparison.scenarios[1];
 ---
 <BlogPost
   title="Flat memory at a million rows"
@@ -31,6 +34,13 @@ import BlogPost from '../../layouts/BlogPost.astro';
   </section>
   <section>
     <h2>What that looks like on the bench</h2>
+    <p>
+      On the October 2026 Apple M3 Pro Postgres → JSONL benchmark of <b>1,000,000 rows</b>, Faucet v{comparison.faucetVersion} held a peak RSS
+      of <b>{postgresToJsonl.faucet.rss.toFixed(1)} MiB</b>. The Meltano pipeline used
+      <b>{postgresToJsonl.meltano.rss.toFixed(1)} MiB</b>,
+      {approximateRatio(memoryRatio(postgresToJsonl))} as much. Both wrote exactly one million rows.
+      <a href={`${import.meta.env.BASE_URL}benchmarks`}>Benchmark methodology</a>.
+    </p>
     <p>
       A CSV-to-JSONL test on an Apple M4 Pro measured <b>15.25 MiB</b>
       median peak RSS for one row and <b>18.05 MiB</b> for one million rows
