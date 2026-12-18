@@ -4,46 +4,18 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CTA from '../components/CTA.astro';
 import {
-  comparison, count, csv, databaseCopy, localCsv, localCsvImprovement, memoryRatio,
-  parquet, parquetRssReduction, parquetSpeedup, shortCount, speedup,
+  count, localCsv, parquet, parquetRssReduction, parquetSpeedup, shortCount,
 } from '../lib/benchmark-results.js';
 
 const REPO_BENCH = 'https://github.com/faucet-hq/faucet-stream/blob/main/BENCHMARKS.md';
+const CSV_RUN = 'https://github.com/faucet-hq/faucet-stream/blob/e2e50fd3faf2d8a7952562e1f59cf156badb85b3/BENCHMARKS.md#csv-to-jsonl-on-macos';
 const HARNESS = 'https://github.com/faucet-hq/faucet-stream/tree/main/benchmarks';
 const stats = [
   { n: shortCount.format(localCsv.current.rowsPerSecond), l: 'rows / second', s: '1M-row CSV → JSONL' },
   { n: localCsv.current.rss.toFixed(2), l: 'MiB peak RSS', s: localCsv.environment },
-  { n: `+${localCsvImprovement}%`, l: 'CSV throughput', s: 'vs Faucet v1.14.0 on the same Mac' },
-  { n: '1:1', l: 'row parity', s: 'byte-identical JSONL' },
+  { n: localCsv.current.seconds.toFixed(2), l: 'seconds', s: 'median wall time' },
 ];
 
-const scenarios = comparison.scenarios.map((scenario) => {
-  const { faucet, meltano } = scenario;
-  return {
-    key: scenario.name,
-    bottleneck: scenario.bottleneck,
-    faucet: count.format(faucet.rowsPerSecond) + (faucet.method ? ` (${faucet.method})` : ''),
-    meltano: count.format(meltano.rowsPerSecond) + (meltano.method ? ` (${meltano.method})` : ''),
-    tputGap: `${speedup(scenario).toFixed(1)}×`,
-    mem: `${faucet.rss.toFixed(1)} vs ${meltano.rss.toFixed(1)} MiB`,
-    memGap: `${memoryRatio(scenario).toFixed(1)}×`,
-  };
-});
-
-const tools = [
-  { t: `Faucet ${comparison.faucetVersion}`, result: csv.faucet, self: true },
-  { t: `Meltano ${comparison.meltanoVersion}`, result: csv.meltano },
-];
-const tp = tools.map((tool) => ({
-  ...tool,
-  v: `${count.format(tool.result.rowsPerSecond)} rows/s`,
-  pct: tool.result.rowsPerSecond / Math.max(csv.faucet.rowsPerSecond, csv.meltano.rowsPerSecond) * 100,
-}));
-const mem = tools.map((tool) => ({
-  ...tool,
-  v: `${tool.result.rss.toFixed(1)} MiB`,
-  pct: tool.result.rss / Math.max(csv.faucet.rss, csv.meltano.rss) * 100,
-}));
 ---
 
 <Base
@@ -58,9 +30,8 @@ const mem = tools.map((tool) => ({
         <h1 data-reveal style="--reveal-delay:.05s">Fast — and <span class="accent">reproducible</span>.</h1>
         <p class="lede" data-reveal style="--reveal-delay:.1s">
           The current CLI processed <b>{count.format(localCsv.current.rowsPerSecond)} rows/s</b>
-          on a one-million-row CSV → JSONL run on an {localCsv.environment}. Throughput rose
-          <b>{localCsvImprovement}%</b> from Faucet v{localCsv.previous.version} on the same Mac.
-          <a href={`${REPO_BENCH}#csv-to-jsonl-across-faucet-versions`}>Version comparison</a>.
+          on a one-million-row CSV → JSONL run on an {localCsv.environment}.
+          <a href={CSV_RUN}>Measurement details</a>.
         </p>
         <div class="stat-row" data-reveal style="--reveal-delay:.14s">
           {stats.map((s) => (
@@ -74,91 +45,34 @@ const mem = tools.map((tool) => ({
       </div>
     </section>
 
-    <section class="section band">
-      <div class="wrap">
-        <div class="band-head" data-reveal>
-          <span class="eyebrow eyebrow--onDark">CSV → JSONL · 1M rows · Apple M3 Pro · October 2026</span>
-          <h2>Throughput and peak memory</h2>
-        </div>
-        <div class="charts" data-reveal style="--reveal-delay:.1s">
-          <div class="chart">
-            <div class="chart-title">Throughput <span>higher is better</span></div>
-            {tp.map((r) => (
-              <div class={`row ${r.self ? 'row--self' : ''}`}>
-                <span class="row-tool">{r.t}</span>
-                <div class="track"><span class="fill" style={`--w:${r.pct}%`}></span></div>
-                <span class="row-val">{r.v}</span>
-              </div>
-            ))}
-          </div>
-          <div class="chart">
-            <div class="chart-title">Peak memory <span>lower is better</span></div>
-            {mem.map((r) => (
-              <div class={`row ${r.self ? 'row--self' : ''}`}>
-                <span class="row-tool">{r.t}</span>
-                <div class="track"><span class="fill" style={`--w:${r.pct}%`}></span></div>
-                <span class="row-val">{r.v}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="wrap">
-        <div class="section-head" data-reveal>
-          <span class="eyebrow">Meltano comparison</span>
-          <h2>Throughput and memory by workload</h2>
-          <p>Faucet v{comparison.faucetVersion} and Meltano {comparison.meltanoVersion} ran on
-          the same {comparison.environment} on {comparison.date}. The throughput ratios were
-          {speedup(csv).toFixed(1)}× for CSV to JSONL and {speedup(databaseCopy).toFixed(1)}×
-          for Postgres to Postgres. Scenario C uses Faucet COPY and Meltano INSERT.</p>
-        </div>
-        <div class="scroll" data-reveal>
-          <table class="bench">
-            <thead>
-              <tr><th>Scenario</th><th>Main work</th><th>faucet (rows/s)</th><th>Meltano</th><th>Throughput gap</th><th>Peak RSS (faucet vs Meltano)</th><th>RSS ratio (Meltano ÷ faucet)</th></tr>
-            </thead>
-            <tbody>
-              {scenarios.map((s) => (
-                <tr>
-                  <th scope="row">{s.key}</th>
-                  <td>{s.bottleneck}</td>
-                  <td class="mono strong">{s.faucet}</td>
-                  <td class="mono">{s.meltano}</td>
-                  <td class="gap">{s.tputGap}</td>
-                  <td class="mono">{s.mem}</td>
-                  <td class="gap">{s.memGap}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
     <section class="section" id="postgresql-to-parquet">
       <div class="wrap">
         <div class="section-head" data-reveal>
           <h2>PostgreSQL to Parquet</h2>
           <p>
-            On the hosted Ubuntu runner, the production CLI's opt-in columnar path ran <b>{parquetSpeedup}× as fast</b> as the
+            The production CLI's opt-in columnar path ran <b>{parquetSpeedup}× as fast</b> as the
             default row path and used <b>{parquetRssReduction}% less peak memory</b> on 10 million rows.
             Both paths wrote local Snappy Parquet with an inferred schema.
-            The earlier Intel runner built the same CLI sources and measured 30.26 s and
-            179.9 MiB for the columnar path. This AMD run took 12.8% longer and used 17.8%
-            more peak RSS for that path.
           </p>
         </div>
         <div class="scroll" data-reveal>
           <table class="bench">
             <thead>
-              <tr><th>CLI path</th><th>Median wall time</th><th>Median peak RSS</th></tr>
+              <tr><th>CLI path</th><th>Throughput</th><th>Median wall time</th><th>Median peak RSS</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Default rows</th><td class="mono">{parquet.row.seconds.toFixed(2)} s</td><td class="mono">{parquet.row.rss.toFixed(1)} MiB</td></tr>
-              <tr><th scope="row">Opt-in columnar</th><td class="mono strong">{parquet.columnar.seconds.toFixed(2)} s</td><td class="mono strong">{parquet.columnar.rss.toFixed(1)} MiB</td></tr>
+              <tr>
+                <th scope="row">Default rows</th>
+                <td class="mono">{count.format(parquet.row.rowsPerSecond)} rows/s</td>
+                <td class="mono">{parquet.row.seconds.toFixed(2)} s</td>
+                <td class="mono">{parquet.row.rss.toFixed(2)} MiB</td>
+              </tr>
+              <tr>
+                <th scope="row">Opt-in columnar</th>
+                <td class="mono strong">{count.format(parquet.columnar.rowsPerSecond)} rows/s</td>
+                <td class="mono strong">{parquet.columnar.seconds.toFixed(2)} s</td>
+                <td class="mono strong">{parquet.columnar.rss.toFixed(2)} MiB</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -187,8 +101,7 @@ const mem = tools.map((tool) => ({
             <li><b>Scenario A</b> needs no infra — just the CLI.</li>
             <li><b>B &amp; C</b> add Docker Postgres.</li>
             <li>
-              The October comparison used one warmup and five timed runs per tool.
-              <a href={comparison.run}>Original October results</a>.
+              Each workload checks row counts against the seeded input.
             </li>
           </ul>
           <a class="btn btn--ghost" href={REPO_BENCH}>Full methodology &amp; caveats →</a>
@@ -213,18 +126,6 @@ make bench-smoke
 
     <section class="wrap caveats" data-reveal>
       <p>
-        The 1M-row version comparison on an Apple M4 Pro measured 877,439 → 1,024,314 CSV
-        rows/s with byte-identical output and 0.8% lower peak RSS. On 100,000 rows,
-        throughput rose 10.4% and peak RSS rose 2.2% (17.72 to 18.11 MiB).
-        <a href={`${REPO_BENCH}#csv-to-jsonl-across-faucet-versions`}>Version comparison</a>.
-      </p>
-      <p>
-        Testing both versions on one Linux runner showed 91.8% higher throughput and 1.1%
-        lower peak RSS for PostgreSQL to JSONL. PostgreSQL COPY throughput rose 56.5% and
-        peak RSS fell 5.1%. Both comparisons moved and verified one million rows.
-        <a href={`${REPO_BENCH}#postgresql-pipelines-across-faucet-versions`}>PostgreSQL version comparison</a>.
-      </p>
-      <p>
         Throughput and peak RSS depend on the workload and environment.
         <a href={`${REPO_BENCH}#engine-microbenchmarks`}>Engine microbenchmarks</a>.
       </p>
@@ -243,7 +144,7 @@ make bench-smoke
 
   .stat-row {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
     margin-top: 2rem;
   }
@@ -251,24 +152,6 @@ make bench-smoke
   .stat-n { font-family: var(--font-display); font-weight: 680; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.03em; }
   .stat-l { font-weight: 550; color: var(--teal-deep); font-size: 0.95rem; }
   .stat-s { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-faint); margin-top: 0.15rem; }
-
-  .band {
-    background: radial-gradient(70% 90% at 85% 0%, var(--night-2), transparent 60%), var(--night);
-    color: var(--night-ink);
-  }
-  .band-head h2 { color: #fff; font-size: clamp(1.6rem, 3.2vw, 2.3rem); margin-top: 0.8rem; }
-  .eyebrow--onDark { color: var(--teal); }
-  .charts { margin-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
-  .chart-title { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; display: flex; justify-content: space-between; margin-bottom: 0.9rem; }
-  .chart-title span { color: var(--night-soft); text-transform: none; letter-spacing: 0; }
-  .row { display: grid; grid-template-columns: 9rem 1fr auto; align-items: center; gap: 0.8rem; padding-block: 0.5rem; }
-  .row-tool { font-size: 0.86rem; color: var(--night-soft); }
-  .row--self .row-tool { color: #fff; font-weight: 600; }
-  .track { position: relative; height: 0.85rem; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
-  .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 999px; background: linear-gradient(90deg, #1f6b60, #3a8c7e); transition: width 1.1s cubic-bezier(0.2,0.7,0.2,1); }
-  .row--self .fill { background: linear-gradient(90deg, var(--teal-deep), var(--teal)); box-shadow: 0 0 18px rgba(20,184,166,0.5); }
-  :global(html:not(.js)) .fill, [data-reveal].is-in .fill { width: var(--w); }
-  .row-val { font-family: var(--font-mono); font-size: 0.85rem; color: #fff; white-space: nowrap; }
 
   .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); margin-top: 1.5rem; }
   .bench { border-collapse: collapse; width: 100%; min-width: 44rem; font-size: 0.92rem; }
@@ -278,7 +161,6 @@ make bench-smoke
   .bench td { color: var(--ink-soft); }
   .bench .mono { font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink); }
   .bench .mono.strong { color: var(--teal-deep); font-weight: 600; }
-  .bench .gap { font-weight: 700; color: var(--teal-deep); }
   .bench tbody tr:last-child th, .bench tbody tr:last-child td { border-bottom: none; }
 
   .run-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
@@ -301,11 +183,9 @@ make bench-smoke
   .caveats a, .caveats code { color: var(--teal-deep); }
 
   @media (max-width: 860px) {
-    .charts { grid-template-columns: 1fr; gap: 1.8rem; }
     .run-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
     .stat-row { grid-template-columns: 1fr 1fr; }
   }
-  @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
 </style>
