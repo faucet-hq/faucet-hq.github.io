@@ -1,11 +1,11 @@
 ---
 import { counts } from '../lib/connectors.js';
-import { localCsv, localCsvImprovement, shortCount } from '../lib/benchmark-results.js';
+import { localCsv, shortCount } from '../lib/benchmark-results.js';
 
 const stats = [
   { n: String(counts.total), l: 'connectors', s: `${counts.sources} sources · ${counts.sinks} sinks` },
   { n: shortCount.format(localCsv.current.rowsPerSecond), l: 'rows / second', s: '1M-row CSV → JSONL on M4 Pro' },
-  { n: `+${localCsvImprovement}%`, l: 'CSV throughput', s: 'vs Faucet v1.14.0 on the same Mac' },
+  { n: localCsv.current.rss.toFixed(2), l: 'MiB peak RSS', s: '1M-row CSV → JSONL on M4 Pro' },
   { n: '1', l: 'binary to ship', s: 'no daemon, no runtime' },
 ];
 ---

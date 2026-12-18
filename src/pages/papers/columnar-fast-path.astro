@@ -205,7 +205,8 @@ const BENCH = 'https://github.com/faucet-hq/faucet-stream/blob/main/BENCHMARKS.m
         <p>
           End to end, the production CLI's opt-in columnar path ran <b>{parquetSpeedup}× as fast</b>
           as its default row path on 10 million rows from PostgreSQL to local Snappy Parquet with
-          an inferred schema. All runs matched values, types, nullability, and field order.
+          an inferred schema. The run used {parquet.environment}. Both paths matched values,
+          types, nullability, and field order.
           <a href={parquet.run}>Production CLI benchmark</a>.
         </p>
       </section>
