@@ -76,7 +76,7 @@ const mem = tools.map((tool) => ({
     <section class="section band" id="meltano-comparison">
       <div class="wrap">
         <div class="band-head" data-reveal>
-          <span class="eyebrow eyebrow--onDark">CSV → JSONL · 1M rows · Apple M3 Pro · October 2026</span>
+          <span class="eyebrow eyebrow--onDark">CSV → JSONL · 1M rows · {comparison.environment} · {comparison.date}</span>
           <h2>Throughput and peak memory</h2>
         </div>
         <div class="charts" data-reveal style="--reveal-delay:.1s">
@@ -109,10 +109,13 @@ const mem = tools.map((tool) => ({
         <div class="section-head" data-reveal>
           <span class="eyebrow">Meltano comparison</span>
           <h2>Throughput and memory by workload</h2>
-          <p>Faucet v{comparison.faucetVersion} and Meltano {comparison.meltanoVersion} ran on
+          <p>Faucet v{comparison.faucetVersion} (<code>{comparison.faucetRevision}</code>) and Meltano {comparison.meltanoVersion} ran on
           the same {comparison.environment} on {comparison.date}. The throughput ratios were
           {speedup(csv).toFixed(1)}× for CSV to JSONL and {speedup(databaseCopy).toFixed(1)}×
-          for Postgres to Postgres. Scenario C uses Faucet COPY and Meltano INSERT.</p>
+          for Postgres to Postgres. Scenario C uses Faucet COPY and Meltano INSERT.
+          The results report medians from three timed runs after a warmup.
+          Peak RSS sums the pipeline processes at each sample.
+          <a class="comparison-details" href={comparison.run}>Run details</a>.</p>
         </div>
         <div class="scroll" data-reveal>
           <table class="bench">
@@ -276,7 +279,7 @@ make bench-smoke
   .bench .gap { font-weight: 700; color: var(--teal-deep); }
   .bench tbody tr:last-child th, .bench tbody tr:last-child td { border-bottom: none; }
 
-  .benchmark-links a { color: var(--teal-text); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+  .comparison-details, .benchmark-links a { color: var(--teal-text); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
   .benchmark-links a:hover { text-decoration-thickness: 2px; }
 
   .run-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
