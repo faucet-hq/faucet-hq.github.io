@@ -52,7 +52,7 @@
       mapping: cfg.mapping,
       term: cfg.term,
       strict: cfg.mapping === 'specific' ? '1' : '0',
-      'reactions-enabled': '1',
+      'reactions-enabled': cfg.reactionsEnabled === false ? '0' : '1',
       'emit-metadata': '0',
       'input-position': 'bottom',
       theme: theme(),

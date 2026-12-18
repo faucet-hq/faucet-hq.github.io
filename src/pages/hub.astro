@@ -94,7 +94,7 @@ origins:
           <a class="hstat" href="#compose"><span class="hstat-n" id="n-pairs">…</span><span class="hstat-l">compatible pairings</span></a>
           <a class="hstat" href="?owner=faucet-hq#sources" title="Show only the official templates"><span class="hstat-n" id="n-official">…</span><span class="hstat-l">official</span></a>
         </div>
-        <p class="hub-live" data-reveal style="--reveal-delay:.16s"><span class="live-dot" aria-hidden="true"></span><span id="hub-meta"></span>. A star counts one GitHub account that reacted 👍, ❤️ or 🚀 on a template discussion. GitHub tracks discussion upvotes separately.</p>
+        <p class="hub-live" data-reveal style="--reveal-delay:.16s"><span class="live-dot" aria-hidden="true"></span><span id="hub-meta"></span>. The post count includes comments and replies in each template’s discussion.</p>
         <div class="actions" data-reveal style="--reveal-delay:.18s">
           <a class="btn" href="#publish">Publish a template</a>
         </div>
@@ -131,7 +131,7 @@ origins:
             <div class="facets" id="facets-sources"></div>
             <select id="sort-sources" class="sort-select" aria-label="Sort source templates">
               <option value="rank">Sort: Recommended</option>
-              <option value="stars">Sort: Most starred</option>
+              <option value="posts">Sort: Most posts</option>
               <option value="updated">Sort: Recently updated</option>
               <option value="name">Sort: Name</option>
             </select>
@@ -158,7 +158,7 @@ origins:
             <div class="facets" id="facets-sinks"></div>
             <select id="sort-sinks" class="sort-select" aria-label="Sort sink templates">
               <option value="rank">Sort: Recommended</option>
-              <option value="stars">Sort: Most starred</option>
+              <option value="posts">Sort: Most posts</option>
               <option value="updated">Sort: Recently updated</option>
               <option value="name">Sort: Name</option>
             </select>
@@ -383,7 +383,8 @@ faucet serve --history sqlite:./faucet.db --templates-sync hub-sync.yaml</code><
 
     for (const [key, sec] of Object.entries(SECTIONS)) {
       const wanted = params.get(sec.param);
-      if (wanted && H.SORTS[wanted]) $('sort-' + key).value = wanted;
+      if (wanted === 'stars') $('sort-' + key).value = 'posts';
+      else if (Object.hasOwn(H.SORTS, wanted)) $('sort-' + key).value = wanted;
       const q0 = params.get(key === 'sources' ? 'q' : 'sink_q');
       if (q0) $('q-' + key).value = q0;
       renderFacets(key);

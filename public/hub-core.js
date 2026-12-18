@@ -39,15 +39,19 @@
   const idOf = (t) => t.id || t.name;
   const isOfficial = (t) => t.owner === OFFICIAL_OWNER || t.official === true;
   const trustOf = (t) => t.trust || {};
-  const starsOf = (t) => trustOf(t).stars || 0;
+  const postsOf = (t) => {
+    const posts = trustOf(t).posts;
+    return Number.isSafeInteger(posts) && posts >= 0 ? posts : null;
+  };
+  const postLabel = (t) => postsOf(t) === null ? '' : plural(postsOf(t), 'post');
   const updatedOf = (t) => trustOf(t).updated || '';
   // Natural order, so vendor2 sorts before vendor10.
   const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
   const byId = (a, b) => natural(idOf(a), idOf(b));
-  // Recommended: official first, then stars, then freshness — same order as `faucet hub list`.
+  // Recommended: official first, then posts, then freshness.
   const SORTS = {
-    rank: (a, b) => (isOfficial(b) - isOfficial(a)) || (starsOf(b) - starsOf(a)) || updatedOf(b).localeCompare(updatedOf(a)) || byId(a, b),
-    stars: (a, b) => (starsOf(b) - starsOf(a)) || SORTS.rank(a, b),
+    rank: (a, b) => (isOfficial(b) - isOfficial(a)) || ((postsOf(b) ?? 0) - (postsOf(a) ?? 0)) || updatedOf(b).localeCompare(updatedOf(a)) || byId(a, b),
+    posts: (a, b) => ((postsOf(b) ?? 0) - (postsOf(a) ?? 0)) || SORTS.rank(a, b),
     updated: (a, b) => updatedOf(b).localeCompare(updatedOf(a)) || byId(a, b),
     name: byId,
   };
@@ -80,8 +84,9 @@
   // A catalog card: just enough to recognise and compare. Everything else is on the template's page.
   function card(kind, t) {
     const tr = trustOf(t);
+    const posts = postLabel(t);
     const foot = [
-      tr.stars != null ? `<span class="star" title="One star per account that reacted 👍, ❤️ or 🚀">★ ${starsOf(t)}</span>` : '',
+      posts ? `<span class="post-count">${posts}</span>` : '',
       tr.updated ? `<span>updated ${esc(tr.updated)}</span>` : '',
     ].filter(Boolean).join('<span aria-hidden="true">·</span>');
     return `<a class="card card--link" href="${detailUrl(kind, t)}" data-owner="${esc(ownerKey(t))}" data-type="${esc(typeOf(kind, t))}" data-search="${esc([idOf(t), t.owner, t.description, typeOf(kind, t), ...(t.tags || [])].join(' ').toLowerCase())}">
@@ -197,7 +202,7 @@
   }
 
   window.HubCore = {
-    HUB_REPO, OFFICIAL_OWNER, BASE, load, esc, plural, natural, idOf, isOfficial, trustOf, starsOf, SORTS,
+    HUB_REPO, OFFICIAL_OWNER, BASE, load, esc, plural, natural, idOf, isOfficial, trustOf, postLabel, SORTS,
     detailUrl, titleOf, typeOf, ownerKey, ownerTag, ownerBadge, testsTag, card, pairing, fitOf, FIT_RANK,
   };
 })();

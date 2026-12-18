@@ -42,14 +42,13 @@ const base = import.meta.env.BASE_URL;
       <div class="wrap tpl-details" id="tpl-details"></div>
     </section>
 
-    <section class="section" id="votes" hidden>
-      <div class="wrap tpl-votes">
+    <section class="section" id="discussion" hidden>
+      <div class="wrap tpl-discussion">
         <div class="section-head">
-          <span class="eyebrow">Votes</span>
-          <h2>Recommend this template</h2>
-          <p>React with 👍, ❤️ or 🚀 on the discussion to add a star. Each GitHub account counts once, even with several reactions. GitHub's discussion upvote button has a separate count. The Hub updates its totals when the catalog refreshes.</p>
+          <h2>Discussion</h2>
+          <p>Ask questions and share feedback about this template. <a id="discussion-link" target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a></p>
         </div>
-        <div class="votes-frame" id="votes-frame"></div>
+        <div class="votes-frame" id="discussion-frame"></div>
       </div>
     </section>
     <section class="section band" id="more" hidden>
@@ -95,9 +94,8 @@ const base = import.meta.env.BASE_URL;
 
     // ── header: identity, trust, links ──────────────────────────────────
     const facts = [];
-    if (tr.stars != null) {
-      facts.push(`<span class="fact"><b class="star">★ ${H.starsOf(t)}</b> ${H.starsOf(t) === 1 ? 'star' : 'stars'}</span>`);
-    }
+    const posts = H.postLabel(t);
+    if (posts) facts.push(`<span class="fact"><b class="post-count">${posts}</b></span>`);
     if (tr.updated) facts.push(`<span class="fact">updated ${esc(tr.updated)}</span>`);
     if (tr.stable_since && tr.stable_since !== tr.updated) facts.push(`<span class="fact">stable since ${esc(tr.stable_since)}</span>`);
     if (tr.open_issues != null) {
@@ -112,10 +110,12 @@ const base = import.meta.env.BASE_URL;
     // the one unpinned runs use. A single version says nothing the page doesn't.
     const version = t.stable && t.newest && t.stable !== t.newest
       ? `<a class="kind ver" href="#versions" title="Unpinned runs use v${t.stable}; v${t.newest} is newer">v${t.stable} stable · v${t.newest} newest</a>` : '';
-    const voteNo = ((tr.star_url || '').match(/\/discussions\/(\d+)$/) || [])[1];
+    const discussionUrl = tr.discussion_url || tr.star_url || '';
+    const discussionNo = discussionUrl.startsWith(`${H.HUB_REPO}/discussions/`)
+      ? discussionUrl.slice(`${H.HUB_REPO}/discussions/`.length) : '';
+    const hasDiscussion = /^\d+$/.test(discussionNo);
     const links = [
-      voteNo ? `<a class="btn" href="#votes">★ Vote</a>`
-        : tr.star_url ? `<a class="btn" href="${esc(tr.star_url)}" target="_blank" rel="noopener noreferrer">★ React on GitHub</a>` : '',
+      hasDiscussion ? `<a class="btn" href="#discussion">Join the discussion</a>` : '',
       t.file ? `<a class="btn btn--ghost" href="${H.HUB_REPO}/blob/main/${esc(t.file)}" target="_blank" rel="noopener noreferrer">View the file ↗</a>` : '',
       t.docs ? `<a class="btn btn--ghost" href="${esc(t.docs)}" target="_blank" rel="noopener noreferrer">${kind === 'source' ? 'API docs' : 'Docs'} ↗</a>` : '',
     ].join('');
@@ -129,15 +129,17 @@ const base = import.meta.env.BASE_URL;
       ${links ? `<div class="actions">${links}</div>` : ''}`;
     head.setAttribute('aria-busy', 'false');
 
-    if (voteNo && window.FaucetVotes) {
-      $('votes').hidden = false;
-      window.FaucetVotes.mount($('votes-frame'), {
+    if (hasDiscussion) {
+      $('discussion-link').href = discussionUrl;
+      $('discussion').hidden = false;
+      window.FaucetVotes?.mount($('discussion-frame'), {
         repo: 'faucet-hq/template-hub',
         repoId: 'R_kgDOUnLrSw',
         category: 'Templates',
         categoryId: 'DIC_kwDOUnLrS84DGR25',
         mapping: 'number',
-        term: voteNo,
+        term: discussionNo,
+        reactionsEnabled: false,
       });
     }
 
@@ -234,7 +236,7 @@ const base = import.meta.env.BASE_URL;
       if (others.length) {
         $('tpl-more').innerHTML = `
           <div class="section-head"><span class="eyebrow">Alternatives</span><h2>Other templates for ${esc(t.name)}</h2>
-          <p>Published by other namespaces, best first: official, then stars, then most recently updated.</p></div>
+          <p>Published by other namespaces, best first: official, then most posts, then most recently updated.</p></div>
           <div class="grid">${others.map((o) => H.card('source', o)).join('')}</div>`;
         $('more').hidden = false;
       }
