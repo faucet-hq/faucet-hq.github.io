@@ -3,7 +3,7 @@ import BlogPost from '../../layouts/BlogPost.astro';
 ---
 <BlogPost
   title="Compile only what you need"
-  dek="faucet-stream is ~90 crates, but your binary isn't. Connectors are opt-in Cargo features, so a REST→JSONL build carries no database drivers, no cloud SDKs — just the code your pipeline actually runs."
+  dek="Build a Faucet binary with the connectors your pipelines use. Connectors are opt-in Cargo features, so a REST→JSONL build carries no database drivers, no cloud SDKs — just the code your pipeline actually runs."
   description="How faucet-stream's feature-flag architecture lets you build a small binary with only the connectors you use — and why that keeps the ecosystem healthy."
   date="August 25, 2026"
   tag="Architecture"
@@ -13,9 +13,8 @@ import BlogPost from '../../layouts/BlogPost.astro';
   <section>
     <h2>Big ecosystem, small binary</h2>
     <p>
-      faucet-stream is a Cargo workspace of around <b>90 crates</b> — a core plus a source or sink
-      per system. That's the <em>menu</em>, not the meal. Every connector is an <b>optional
-      feature</b>, so you compile in only the ones your pipeline uses:
+      The Faucet workspace includes the engine and crates for individual sources and sinks.
+      Each connector is an <b>optional feature</b>, so you can compile a binary for your pipeline:
     </p>
     <pre class="code"><code>cargo install --path cli \
   --no-default-features \

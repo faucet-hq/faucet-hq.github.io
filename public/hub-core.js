@@ -81,7 +81,7 @@
   function card(kind, t) {
     const tr = trustOf(t);
     const foot = [
-      tr.stars != null ? `<span class="star">★ ${starsOf(t)}</span>` : '',
+      tr.stars != null ? `<span class="star" title="One star per account that reacted 👍, ❤️ or 🚀">★ ${starsOf(t)}</span>` : '',
       tr.updated ? `<span>updated ${esc(tr.updated)}</span>` : '',
     ].filter(Boolean).join('<span aria-hidden="true">·</span>');
     return `<a class="card card--link" href="${detailUrl(kind, t)}" data-owner="${esc(ownerKey(t))}" data-type="${esc(typeOf(kind, t))}" data-search="${esc([idOf(t), t.owner, t.description, typeOf(kind, t), ...(t.tags || [])].join(' ').toLowerCase())}">

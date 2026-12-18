@@ -1,6 +1,8 @@
 ---
+import { metricFamilyLabel } from '../lib/observability.js';
+
 const OBS = `${import.meta.env.BASE_URL}observability`;
-const pills = ['Prometheus metrics', 'OTLP tracing spans', '120+ metrics', 'zero per-connector code'];
+const pills = ['Prometheus metrics', 'OTLP tracing spans', metricFamilyLabel, 'zero per-connector code'];
 ---
 
 <section class="section obs-teaser">

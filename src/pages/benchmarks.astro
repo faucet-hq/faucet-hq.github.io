@@ -109,7 +109,7 @@ const mem = tools.map((tool) => ({
         <div class="section-head" data-reveal>
           <span class="eyebrow">Meltano comparison</span>
           <h2>Throughput and memory by workload</h2>
-          <p>Faucet v{comparison.faucetVersion} (<code>{comparison.faucetRevision}</code>) and Meltano {comparison.meltanoVersion} ran on
+          <p>Faucet {comparison.faucetVersion}, built from <code>main</code> at <code>{comparison.faucetRevision}</code>, and Meltano {comparison.meltanoVersion} ran on
           the same {comparison.environment} on {comparison.date}. The throughput ratios were
           {speedup(csv).toFixed(1)}× for CSV to JSONL and {speedup(databaseCopy).toFixed(1)}×
           for Postgres to Postgres. Scenario C uses Faucet COPY and Meltano INSERT.

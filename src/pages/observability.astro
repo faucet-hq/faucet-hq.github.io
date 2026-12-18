@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CTA from '../components/CTA.astro';
+import { metricFamilyLabel } from '../lib/observability.js';
 
 const DOCS = 'https://faucet-hq.github.io/faucet-stream/operations/observability.html';
 
@@ -45,7 +46,9 @@ const groups = [
       ['faucet_state_get_total', 'counter', 'Bookmark reads (hit/miss)'],
       ['faucet_state_put_total', 'counter', 'Bookmark writes'],
       ['faucet_state_errors_total', 'counter', 'State errors, by op'],
-      ['faucet_state_*_duration_seconds', 'histogram', 'Time per op'],
+      ['faucet_state_get_duration_seconds', 'histogram', 'Time per bookmark read'],
+      ['faucet_state_put_duration_seconds', 'histogram', 'Time per bookmark write'],
+      ['faucet_state_delete_duration_seconds', 'histogram', 'Time per bookmark delete'],
     ],
   },
   {
@@ -128,8 +131,7 @@ const groups = [
         <div class="section-head" data-reveal>
           <span class="eyebrow">The metric catalog</span>
           <h2>Counters, gauges, and histograms across the whole path.</h2>
-          <p>Over 120 metrics across the runtime — a representative set per subsystem below;
-          the full list, histogram buckets, and label values are in the reference.</p>
+          <p>The Faucet source tree defines {metricFamilyLabel} across its build features. This selection covers the main subsystems.</p>
         </div>
         <div class="cat-grid">
           {groups.map((g, i) => (
@@ -149,7 +151,7 @@ const groups = [
         </div>
         <p class="cat-more" data-reveal>
           Plus metrics for backfill, scheduling, serve/cluster, notifications, and cleanup —
-          <a href={DOCS}>see all 120+ in the reference →</a>
+          <a href={DOCS}>See the observability reference →</a>
         </p>
       </div>
     </section>

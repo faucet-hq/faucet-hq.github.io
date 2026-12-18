@@ -47,7 +47,7 @@ const base = import.meta.env.BASE_URL;
         <div class="section-head">
           <span class="eyebrow">Votes</span>
           <h2>Recommend this template</h2>
-          <p>React with 👍, ❤️ or 🚀 to star it, or leave a comment. You sign in with GitHub inside the box below; this site never sees your account. Star counts on the Hub list refresh hourly.</p>
+          <p>React with 👍, ❤️ or 🚀 on the discussion to add a star. Each GitHub account counts once, even with several reactions. GitHub's discussion upvote button has a separate count. The Hub updates its totals when the catalog refreshes.</p>
         </div>
         <div class="votes-frame" id="votes-frame"></div>
       </div>
@@ -115,7 +115,7 @@ const base = import.meta.env.BASE_URL;
     const voteNo = ((tr.star_url || '').match(/\/discussions\/(\d+)$/) || [])[1];
     const links = [
       voteNo ? `<a class="btn" href="#votes">★ Vote</a>`
-        : tr.star_url ? `<a class="btn" href="${esc(tr.star_url)}" target="_blank" rel="noopener noreferrer">★ Upvote on GitHub</a>` : '',
+        : tr.star_url ? `<a class="btn" href="${esc(tr.star_url)}" target="_blank" rel="noopener noreferrer">★ React on GitHub</a>` : '',
       t.file ? `<a class="btn btn--ghost" href="${H.HUB_REPO}/blob/main/${esc(t.file)}" target="_blank" rel="noopener noreferrer">View the file ↗</a>` : '',
       t.docs ? `<a class="btn btn--ghost" href="${esc(t.docs)}" target="_blank" rel="noopener noreferrer">${kind === 'source' ? 'API docs' : 'Docs'} ↗</a>` : '',
     ].join('');
