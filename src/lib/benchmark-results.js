@@ -4,29 +4,30 @@ export const localCsv = {
 };
 
 export const comparison = {
-  date: 'October 16, 2026',
-  environment: 'Apple M3 Pro with macOS 26.7.1',
-  faucetVersion: '1.14.0',
+  date: 'December 18, 2026',
+  environment: 'Apple M4 Pro running OrbStack ARM64 Linux',
+  faucetVersion: '1.18.2',
+  faucetRevision: 'c5f29d8',
   meltanoVersion: '4.4.1',
-  run: 'https://github.com/faucet-hq/faucet-stream/blob/c5f29d8dea9ba061477c3a7307fdd5afb802b20b/BENCHMARKS.md#results',
+  run: 'https://github.com/faucet-hq/faucet-stream/blob/aceeb2bb35052386cc8b965aeb762928d305507d/BENCHMARKS.md#results',
   scenarios: [
     {
       name: 'A — CSV → JSONL',
       bottleneck: 'parsing and serialization',
-      faucet: { rowsPerSecond: 700_574, rss: 20.1, seconds: 1.43 },
-      meltano: { rowsPerSecond: 8_698, rss: 818.8, seconds: 114.97 },
+      faucet: { rowsPerSecond: 875_296, rss: 23.2891, seconds: 1.14247 },
+      meltano: { rowsPerSecond: 20_129, rss: 339.6406, seconds: 49.68040 },
     },
     {
       name: 'B — Postgres → JSONL',
       bottleneck: 'typed row decoding',
-      faucet: { rowsPerSecond: 191_124, rss: 21.7, seconds: 5.23 },
-      meltano: { rowsPerSecond: 7_931, rss: 621.0, seconds: 126.08 },
+      faucet: { rowsPerSecond: 582_887, rss: 19.9336, seconds: 1.71560 },
+      meltano: { rowsPerSecond: 16_363, rss: 351.1562, seconds: 61.11295 },
     },
     {
       name: 'C — Postgres → Postgres',
       bottleneck: 'destination writes',
-      faucet: { rowsPerSecond: 117_147, rss: 33.8, seconds: 8.54, method: 'COPY' },
-      meltano: { rowsPerSecond: 12_186, rss: 690.3, seconds: 82.06, method: 'INSERT' },
+      faucet: { rowsPerSecond: 290_091, rss: 40.4141, seconds: 3.44720, method: 'COPY' },
+      meltano: { rowsPerSecond: 13_401, rss: 489.4414, seconds: 74.62171, method: 'INSERT' },
     },
   ],
 };
