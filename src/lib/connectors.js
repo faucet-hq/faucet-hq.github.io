@@ -6,7 +6,7 @@ import preview from '../data/preview-connectors.json';
 
 const releasedIds = new Set(snapshot.connectors.map((connector) => connector.id));
 const previewById = new Map(
-  (import.meta.env.BASE_URL === '/dev/' ? preview.connectors : [])
+  preview.connectors
     .filter((connector) => !releasedIds.has(connector.id))
     .map((connector) => [connector.id, connector]),
 );
@@ -25,7 +25,7 @@ const categoryLabel = Object.fromEntries(snapshot.categories.map((c) => [c.id, c
 export const categories = snapshot.categories;
 export const tiers = snapshot.tiers;
 export const hasPreviewConnectors = previewById.size > 0;
-export const catalogLabel = hasPreviewConnectors ? 'Development preview' : `faucet ${snapshot.faucet_version}`;
+export const catalogLabel = hasPreviewConnectors ? 'Release catalog and source builds' : `faucet ${snapshot.faucet_version}`;
 export const fetchedAt = crates.fetched_at;
 
 export function connectors() {

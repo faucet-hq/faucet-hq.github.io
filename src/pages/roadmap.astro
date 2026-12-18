@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CTA from '../components/CTA.astro';
-import { catalogLabel, counts, hasPreviewConnectors } from '../lib/connectors.js';
+import { counts, hasPreviewConnectors } from '../lib/connectors.js';
 
 const EPIC = 'https://github.com/faucet-hq/faucet-stream/issues/38';
 const BOARD = 'https://github.com/orgs/faucet-hq/projects/2';
@@ -122,7 +122,7 @@ const horizons = [
         multi-table <code>faucet mirror</code>, <code>faucet status</code> and state
         tooling, versioned state, safe partial batches, local file connectors with Avro and
         ORC, and the Singer target bridge. The Connector Hub lists
-        <b>{counts.sources} sources and {counts.sinks} sinks</b> {hasPreviewConnectors ? 'in development' : `in ${catalogLabel}`}.
+        <b>{counts.sources} sources and {counts.sinks} sinks</b>{hasPreviewConnectors && ', including source builds'}.
       </p>
     </section>
 
