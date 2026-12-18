@@ -80,6 +80,8 @@ const stats = [
           <p>
             Three measured runs after one warmup on {parquet.environment}. Every Parquet comparison matched values,
             field types, nullability, and column order for all 10 million rows.
+          </p>
+          <p class="benchmark-links">
             <a href={parquet.run}>Benchmark run</a> · <a href={`${HARNESS}/postgres-parquet`}>Reproduce it</a>
           </p>
         </div>
@@ -162,6 +164,9 @@ make bench-smoke
   .bench .mono { font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink); }
   .bench .mono.strong { color: var(--teal-deep); font-weight: 600; }
   .bench tbody tr:last-child th, .bench tbody tr:last-child td { border-bottom: none; }
+
+  .benchmark-links a { color: var(--teal-text); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+  .benchmark-links a:hover { text-decoration-thickness: 2px; }
 
   .run-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
   .run-copy p { margin-top: 1rem; color: var(--ink-soft); }
