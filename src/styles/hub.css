@@ -47,7 +47,7 @@
 .hub-page .card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; box-shadow: var(--shadow-sm); }
 .hub-page .badges > * { white-space: nowrap; }
 .hub-page .card h3 { font-size: 1rem; margin: 0; font-weight: 650; }
-/* Catalog cards are links to the template's page: identity, one line, post count. */
+/* Catalog cards are links to the template's page: identity, one line, star count. */
 .hub-page .card--link { color: inherit; text-decoration: none; gap: 0.5rem; transition: border-color .15s, box-shadow .15s, transform .15s; }
 .hub-page .card--link:hover { border-color: var(--teal-deep); box-shadow: var(--shadow-md, var(--shadow-sm)); transform: translateY(-1px); }
 .hub-page .card--link:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
@@ -56,7 +56,7 @@
 .hub-page .card--link .badges { justify-content: flex-start; }
 .hub-page .card--link .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hub-page .card-foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.45rem; font-size: 0.78rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
-.hub-page .card-foot .post-count { color: var(--teal-text); font-weight: 650; }
+.hub-page .card-foot .star-count { color: var(--teal-text); font-weight: 650; }
 @media (prefers-reduced-motion: reduce) { .hub-page .card--link { transition: none; } .hub-page .card--link:hover { transform: none; } }
 .hub-page .mono { font-family: var(--font-mono); }
 .hub-page .badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; justify-content: flex-end; }
@@ -129,7 +129,7 @@
 .hub-page .tpl-badges { justify-content: flex-start; }
 .hub-page .tpl-hero .tags { margin-top: 1rem; }
 .hub-page .tpl-facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin-top: 1.1rem; font-size: 0.9rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.hub-page .tpl-facts .post-count { color: var(--teal-text); }
+.hub-page .tpl-facts .star-count { color: var(--teal-text); }
 .hub-page .tpl-facts .sep { margin-inline: 0.55rem; color: var(--ink-faint); }
 .hub-page .tpl-facts a { color: var(--ink-soft); }
 .hub-page .tpl-facts a:hover { color: var(--teal-text); }
