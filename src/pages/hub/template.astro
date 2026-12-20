@@ -46,7 +46,7 @@ const base = import.meta.env.BASE_URL;
       <div class="wrap tpl-discussion">
         <div class="section-head">
           <h2>Discussion</h2>
-          <p>Ask questions and share feedback about this template. <a id="discussion-link" target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a></p>
+          <p>Ask questions and share feedback about this template. <a id="discussion-link" target="_blank" rel="noopener noreferrer">Upvote on GitHub ↗</a></p>
         </div>
         <div class="votes-frame" id="discussion-frame"></div>
       </div>
@@ -94,8 +94,8 @@ const base = import.meta.env.BASE_URL;
 
     // ── header: identity, trust, links ──────────────────────────────────
     const facts = [];
-    const posts = H.postLabel(t);
-    if (posts) facts.push(`<span class="fact"><b class="post-count">${posts}</b></span>`);
+    const stars = H.starLabel(t);
+    if (stars) facts.push(`<span class="fact"><b class="star-count">${stars}</b></span>`);
     if (tr.updated) facts.push(`<span class="fact">updated ${esc(tr.updated)}</span>`);
     if (tr.stable_since && tr.stable_since !== tr.updated) facts.push(`<span class="fact">stable since ${esc(tr.stable_since)}</span>`);
     if (tr.open_issues != null) {
@@ -236,7 +236,7 @@ const base = import.meta.env.BASE_URL;
       if (others.length) {
         $('tpl-more').innerHTML = `
           <div class="section-head"><span class="eyebrow">Alternatives</span><h2>Other templates for ${esc(t.name)}</h2>
-          <p>Published by other namespaces, best first: official, then most posts, then most recently updated.</p></div>
+          <p>Published by other namespaces, best first: official, then most stars, then most recently updated.</p></div>
           <div class="grid">${others.map((o) => H.card('source', o)).join('')}</div>`;
         $('more').hidden = false;
       }
