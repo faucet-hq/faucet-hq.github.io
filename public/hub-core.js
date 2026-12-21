@@ -43,7 +43,10 @@
     const stars = trustOf(t).stars;
     return Number.isSafeInteger(stars) && stars >= 0 ? stars : null;
   };
-  const starLabel = (t) => starsOf(t) === null ? '' : plural(starsOf(t), 'star');
+  const starLabel = (t) => {
+    const count = starsOf(t);
+    return count === null ? '' : `★ ${count}`;
+  };
   const updatedOf = (t) => trustOf(t).updated || '';
   // Natural order, so vendor2 sorts before vendor10.
   const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
@@ -86,7 +89,7 @@
     const tr = trustOf(t);
     const stars = starLabel(t);
     const foot = [
-      stars ? `<span class="star-count">${stars}</span>` : '',
+      stars ? `<span class="star-count" title="GitHub discussion upvotes">${stars}</span>` : '',
       tr.updated ? `<span>updated ${esc(tr.updated)}</span>` : '',
     ].filter(Boolean).join('<span aria-hidden="true">·</span>');
     return `<a class="card card--link" href="${detailUrl(kind, t)}" data-owner="${esc(ownerKey(t))}" data-type="${esc(typeOf(kind, t))}" data-search="${esc([idOf(t), t.owner, t.description, typeOf(kind, t), ...(t.tags || [])].join(' ').toLowerCase())}">

@@ -7,11 +7,11 @@ const window = {};
 runInNewContext(readFileSync(new URL('../public/hub-core.js', import.meta.url), 'utf8'), { window });
 const { card, starLabel, SORTS } = window.HubCore;
 
-test('template cards display measured stars and ignore discussion posts', () => {
+test('template cards display upvote counts with the original symbol', () => {
   const template = { name: 'example', trust: { stars: 0, posts: 7 } };
-  assert.match(card('source', template), /0 stars/);
-  assert.equal(starLabel({ trust: { stars: 1, posts: 8 } }), '1 star');
-  assert.equal(starLabel({ trust: { stars: 3 } }), '3 stars');
+  assert.match(card('source', template), />★ 0<\/span>/);
+  assert.equal(starLabel({ trust: { stars: 1, posts: 8 } }), '★ 1');
+  assert.equal(starLabel({ trust: { stars: 3 } }), '★ 3');
   assert.doesNotMatch(card('sink', { name: 'old', trust: { posts: 35 } }), /star-count|★/);
   assert.equal(starLabel({ trust: { stars: '2' } }), '');
 });
