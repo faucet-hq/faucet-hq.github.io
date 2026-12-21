@@ -95,7 +95,7 @@ const base = import.meta.env.BASE_URL;
     // ── header: identity, trust, links ──────────────────────────────────
     const facts = [];
     const stars = H.starLabel(t);
-    if (stars) facts.push(`<span class="fact"><b class="star-count">${stars}</b></span>`);
+    if (stars) facts.push(`<span class="fact"><b class="star-count" title="GitHub discussion upvotes">${stars}</b></span>`);
     if (tr.updated) facts.push(`<span class="fact">updated ${esc(tr.updated)}</span>`);
     if (tr.stable_since && tr.stable_since !== tr.updated) facts.push(`<span class="fact">stable since ${esc(tr.stable_since)}</span>`);
     if (tr.open_issues != null) {
@@ -236,7 +236,7 @@ const base = import.meta.env.BASE_URL;
       if (others.length) {
         $('tpl-more').innerHTML = `
           <div class="section-head"><span class="eyebrow">Alternatives</span><h2>Other templates for ${esc(t.name)}</h2>
-          <p>Published by other namespaces, best first: official, then most stars, then most recently updated.</p></div>
+          <p>Official templates appear first, followed by templates ranked by upvotes and recency.</p></div>
           <div class="grid">${others.map((o) => H.card('source', o)).join('')}</div>`;
         $('more').hidden = false;
       }
