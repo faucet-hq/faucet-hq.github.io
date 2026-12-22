@@ -1,11 +1,11 @@
 export const localCsv = {
-  environment: 'Apple M4 Pro running macOS',
+  environment: 'macOS',
   current: { version: '1.18.2', rowsPerSecond: 1_024_314, rss: 18.28, seconds: 0.9763 },
 };
 
 export const comparison = {
   date: 'December 18, 2026',
-  environment: 'Apple M4 Pro running OrbStack ARM64 Linux',
+  environment: 'OrbStack ARM64 Linux',
   faucetVersion: '1.18.2',
   faucetRevision: 'c5f29d8',
   meltanoVersion: '4.4.1',
@@ -42,7 +42,7 @@ export const memoryRatio = ({ faucet, meltano }) => meltano.rss / faucet.rss;
 export const approximateRatio = (value) => `~${Math.round(value)}×`;
 
 export const parquet = {
-  environment: 'an Apple M4 Pro running OrbStack ARM64 Linux and PostgreSQL 16.16',
+  environment: 'OrbStack ARM64 Linux with PostgreSQL 16.16',
   row: { seconds: 39.080603299, rowsPerSecond: 255_881, rss: 372.59765625 },
   columnar: { seconds: 16.217248597, rowsPerSecond: 616_627, rss: 180.32421875 },
   run: 'https://github.com/faucet-hq/faucet-stream/blob/e2e50fd3faf2d8a7952562e1f59cf156badb85b3/BENCHMARKS.md#postgresql-to-parquet-in-the-production-cli',

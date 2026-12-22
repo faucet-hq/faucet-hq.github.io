@@ -58,7 +58,7 @@ const mem = tools.map((tool) => ({
         <h1 data-reveal style="--reveal-delay:.05s">Fast — and <span class="accent">reproducible</span>.</h1>
         <p class="lede" data-reveal style="--reveal-delay:.1s">
           The current CLI processed <b>{count.format(localCsv.current.rowsPerSecond)} rows/s</b>
-          on a one-million-row CSV → JSONL run on an {localCsv.environment}.
+          in a one-million-row CSV → JSONL run on {localCsv.environment}.
           <a href={CSV_RUN}>Measurement details</a>.
         </p>
         <div class="stat-row" data-reveal style="--reveal-delay:.14s">
@@ -109,8 +109,8 @@ const mem = tools.map((tool) => ({
         <div class="section-head" data-reveal>
           <span class="eyebrow">Meltano comparison</span>
           <h2>Throughput and memory by workload</h2>
-          <p>Faucet {comparison.faucetVersion}, built from <code>main</code> at <code>{comparison.faucetRevision}</code>, and Meltano {comparison.meltanoVersion} ran on
-          the same {comparison.environment} on {comparison.date}. The throughput ratios were
+          <p>Faucet {comparison.faucetVersion}, built from <code>main</code> at <code>{comparison.faucetRevision}</code>, and Meltano {comparison.meltanoVersion} ran in
+          the same {comparison.environment} environment on {comparison.date}. The throughput ratios were
           {speedup(csv).toFixed(1)}× for CSV to JSONL and {speedup(databaseCopy).toFixed(1)}×
           for Postgres to Postgres. Scenario C uses Faucet COPY and Meltano INSERT.
           The results report medians from three timed runs after a warmup.
