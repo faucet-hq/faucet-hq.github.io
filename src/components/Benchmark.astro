@@ -10,7 +10,7 @@ const BENCH = `${import.meta.env.BASE_URL}benchmarks`;
       <span class="eyebrow eyebrow--dark">Benchmarks</span>
       <h2>A million CSV rows in <span class="hl">{localCsv.current.seconds.toFixed(2)} seconds.</span></h2>
       <p>
-        On an {localCsv.environment}, Faucet wrote one million CSV rows to JSONL at
+        On {localCsv.environment}, Faucet wrote one million CSV rows to JSONL at
         <b>{count.format(localCsv.current.rowsPerSecond)} rows/s</b>.
       </p>
       <a class="btn btn--onDark" href={BENCH}>See the full benchmarks →</a>
